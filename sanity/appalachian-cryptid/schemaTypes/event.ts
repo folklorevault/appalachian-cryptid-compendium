@@ -104,8 +104,10 @@ export default defineType({
       type: 'text',
       rows: 3,
       group: 'listing',
-      description: 'One or two sentences for the event page and search results.',
-      validation: (Rule) => Rule.max(300),
+      description:
+        'One or two sentences for the event page and search results. 155 characters max so search engines show it in full.',
+      validation: (Rule) =>
+        Rule.max(155).warning('Over 155 characters: search results will cut this off.'),
     }),
     defineField({
       name: 'town',
