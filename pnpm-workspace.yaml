@@ -16,7 +16,7 @@ minimumReleaseAgeExclude:
   - '@next/swc-win32-arm64-msvc@16.3.8'
   - '@next/swc-win32-x64-msvc@16.3.8'
 overrides:
-  "@types/react": "19.3.0"
+  "@types/react": "19.3.3"
   "@types/react-dom": "19.3.0"
   # Security overrides — transitive vulnerabilities flagged by pnpm audit / Dependabot
   # brace-expansion: GHSA-q2hr-2g5m-vwhr, GHSA-qhr7-859c-m2p7, and
