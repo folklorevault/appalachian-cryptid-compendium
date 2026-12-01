@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Stamp } from "@/components/Stamp";
 import { BureauMemo } from "@/components/BureauMemo";
 import { ShareButtons } from "@/components/ShareButtons";
+import { CaseSources } from "@/components/CaseSources";
 import { BackToTop } from "@/components/BackToTop";
 import {
   FilingCabinet,
@@ -164,6 +165,7 @@ export default async function CryptidDetailPage({
           slug: cryptid.slug?.current,
           tags: cryptid.tags,
           location: cryptid.location,
+          sources: cryptid.sources,
         })}
       />
       <StructuredData
@@ -559,6 +561,9 @@ export default async function CryptidDetailPage({
             heading="Referenced in Bureau Bulletins"
             bulletins={referencingBulletins}
           />
+
+          {/* Source Documents — quiet citations list */}
+          <CaseSources sources={cryptid.sources} />
 
           {/* Share */}
           <div className="mb-8 border-t border-border pt-6">

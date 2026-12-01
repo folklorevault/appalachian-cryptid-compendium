@@ -26,6 +26,16 @@ export interface SanitySlug {
   current: string
 }
 
+/** One entry in a case file's "Source Documents" list. */
+export interface SanitySource {
+  _key: string
+  title: string
+  author?: string
+  date?: string
+  url?: string
+  note?: string
+}
+
 export interface SanityDeclassifiedBriefing {
   _key: string
   question: string
@@ -88,6 +98,7 @@ export interface SanityCryptid {
   bureauNotes?: string
   declassifiedBriefings?: SanityDeclassifiedBriefing[]
   sightings?: SanitySighting[]
+  sources?: SanitySource[]
   featured?: boolean
 }
 
@@ -173,6 +184,7 @@ export interface SanityAnomaly {
   fileAbstract?: string
   caseFileSections?: SanityCaseFileSection[]
   sightings?: SanitySighting[]
+  sources?: SanitySource[]
 }
 
 // Type for anomaly list queries (less data)

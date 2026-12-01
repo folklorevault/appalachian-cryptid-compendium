@@ -1,5 +1,6 @@
 import {defineType, defineField} from 'sanity'
 import {westernHemisphere} from './coordinatesValidation'
+import {sourcesField} from './sourcesField'
 
 export default defineType({
   name: 'anomaly',
@@ -315,6 +316,7 @@ export default defineType({
         'Structured, individual occurrence records (recordings, dated incidents, sightings). Powers the always-visible distribution section on the case file and the occurrence pins on the map. Each row with coordinates becomes a map pin; rows without coordinates still appear in the list. This is data, not narrative — keep accounts to a line or two. Distinct from Witness Accounts (long first-person quotes).',
       of: [{type: 'sighting'}],
     }),
+    sourcesField,
   ],
   preview: {
     select: {

@@ -1,4 +1,5 @@
 import {defineType, defineField} from 'sanity'
+import {sourcesField} from './sourcesField'
 import {westernHemisphere} from './coordinatesValidation'
 
 export default defineType({
@@ -315,6 +316,7 @@ export default defineType({
         'Structured, individual sighting records. Powers the always-visible Sightings Distribution section on the case file and the sighting pins on the map. Each row with coordinates becomes a map pin; rows without coordinates still appear in the list. This is data, not narrative — keep accounts to a line or two. Distinct from Testimonies (long first-person quotes) and Notable Sightings (the prose timeline).',
       of: [{type: 'sighting'}],
     }),
+    sourcesField,
   ],
   preview: {
     select: {

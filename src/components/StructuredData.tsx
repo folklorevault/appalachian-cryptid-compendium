@@ -47,6 +47,33 @@ interface ArticleSchema {
     name: string;
     description: string;
   };
+  citation?: CitationSchema[];
+}
+
+interface CitationSchema {
+  "@type": "CreativeWork";
+  name: string;
+  url?: string;
+}
+
+/** Case-file sources → schema.org `citation`. Author/date are free text in
+ *  Sanity, so fold them into the name rather than emitting invalid
+ *  Person/Date values. */
+function toCitations(
+  sources?: Array<{ title: string; author?: string; date?: string; url?: string }>,
+): CitationSchema[] | undefined {
+  const items = (sources ?? [])
+    .filter((s) => s?.title)
+    .map((s) => {
+      const meta = [s.author, s.date].filter(Boolean).join(", ");
+      const url = s.url && /^https?:\/\//i.test(s.url) ? s.url : undefined;
+      return {
+        "@type": "CreativeWork" as const,
+        name: meta ? `${s.title} (${meta})` : s.title,
+        ...(url ? { url } : {}),
+      };
+    });
+  return items.length ? items : undefined;
 }
 
 interface BreadcrumbSchema {
@@ -244,6 +271,7 @@ export function createCryptidArticleSchema(cryptid: {
   slug?: string;
   tags?: string[];
   location?: string;
+  sources?: Array<{ title: string; author?: string; date?: string; url?: string }>;
 }): ArticleSchema {
   return {
     "@context": "https://schema.org",
@@ -276,6 +304,7 @@ export function createCryptidArticleSchema(cryptid: {
       name: cryptid.name,
       description: `${cryptid.name} cryptid sightings and reports${cryptid.location ? ` near ${cryptid.location}` : ''}.`,
     },
+    citation: toCitations(cryptid.sources),
   };
 }
 
@@ -286,6 +315,7 @@ export function createAnomalyArticleSchema(anomaly: {
   slug?: string;
   tags?: string[];
   location?: string;
+  sources?: Array<{ title: string; author?: string; date?: string; url?: string }>;
 }): ArticleSchema {
   return {
     "@context": "https://schema.org",
@@ -318,6 +348,7 @@ export function createAnomalyArticleSchema(anomaly: {
       name: anomaly.name,
       description: `${anomaly.name} anomaly sightings and reports${anomaly.location ? ` near ${anomaly.location}` : ''}.`,
     },
+    citation: toCitations(anomaly.sources),
   };
 }
 
