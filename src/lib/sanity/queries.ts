@@ -73,6 +73,14 @@ const detailFields = `
     witness,
     account,
     source
+  },
+  sources[] {
+    _key,
+    title,
+    author,
+    date,
+    url,
+    note
   }
 `;
 
@@ -215,6 +223,14 @@ export const anomalyBySlugQuery = `*[_type == "anomaly" && slug.current == $slug
     witness,
     account,
     source
+  },
+  sources[] {
+    _key,
+    title,
+    author,
+    date,
+    url,
+    note
   }
 }`;
 

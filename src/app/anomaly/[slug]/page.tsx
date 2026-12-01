@@ -6,6 +6,7 @@ import { truncateMeta, toParagraphs } from "@/lib/utils";
 import { IncidentLog } from "@/components/IncidentLog";
 import { SightingDistribution } from "@/components/SightingDistribution";
 import { ShareButtons } from "@/components/ShareButtons";
+import { CaseSources } from "@/components/CaseSources";
 import { BackToTop } from "@/components/BackToTop";
 import {
   Clock,
@@ -213,6 +214,7 @@ export default async function AnomalyDetailPage({
           slug: anomaly.slug?.current,
           tags: anomaly.tags,
           location: anomaly.location,
+          sources: anomaly.sources,
         })}
       />
       <StructuredData
@@ -591,6 +593,9 @@ export default async function AnomalyDetailPage({
         )}
 
         <div className="max-w-6xl mx-auto px-6 lg:px-8 pt-8 pb-8">
+          {/* Source Documents — quiet citations list */}
+          <CaseSources sources={anomaly.sources} />
+
           {/* Share */}
           <div className="mb-8 pt-6">
             <DeferredMount minHeight={56}>

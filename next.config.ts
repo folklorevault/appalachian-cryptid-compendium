@@ -113,6 +113,13 @@ const nextConfig: NextConfig = {
         destination: '/anomaly/brown-mountain-lights',
         permanent: true,
       },
+      // Raven Mocker withdrawn Dec 2026 (cultural-respect call). The Sanity doc
+      // is unpublished; send old links home instead of a 404.
+      {
+        source: '/cryptid/raven-mocker',
+        destination: '/',
+        permanent: true,
+      },
     ];
   },
   async headers() {
