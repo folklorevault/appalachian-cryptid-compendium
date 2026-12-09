@@ -71,4 +71,6 @@ overrides:
   # backported to 3.x or 10.x. Dev-only here (ESLint internals, previously 3.1.5 and 10.2.4).
   # Unlike the brace-expansion 1.x case above, ESLint still loads and enforces rules on 11.x:
   # verified with `mise lint` plus a deliberate rules-of-hooks violation that it still caught.
-  "minimatch@<11.0.1": ">=11.0.1 <12.0.0"
+  # Ceiling raised to <11.0.10 for GHSA-cf2h-pxjq-68xw (quadratic compile, 11.0.0-11.0.6) and
+  # GHSA-3924-r96c-gp9w (proto-key cache bypass, 11.0.6-11.0.9); both fixed on the 11.x line.
+  "minimatch@<11.0.10": ">=11.0.10 <12.0.0"
