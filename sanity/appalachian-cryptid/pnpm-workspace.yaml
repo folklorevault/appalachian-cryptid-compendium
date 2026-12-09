@@ -48,7 +48,12 @@ overrides:
   # Ceiling raised to <11.0.10 for GHSA-cf2h-pxjq-68xw (quadratic compile, 11.0.0-11.0.6) and
   # GHSA-3924-r96c-gp9w (proto-key cache bypass, 11.0.6-11.0.9); both fixed on the 11.x line.
   "minimatch@<11.0.10": ">=11.0.10 <12.0.0"
-  "ws@>=8.0.0 <8.21.0": ">=8.21.0"
+  # cross-spawn GHSA-ghv9-86vm-4v8m / GHSA-m6qr-m48x-3xhh / GHSA-w3gc-668g-rf8f — Windows-only
+  # command/argument injection. Fixed in 7.1.1 on the 7.x line (same deps and engines as 7.0.6).
+  "cross-spawn@>=7.0.0 <7.1.1": ">=7.1.1 <8.0.0"
+  # ws GHSA-37g9-w4hg-h9qr — memory-exhaustion DoS via unbounded auto-pong. Fixed in 8.23.0;
+  # ceiling raised from <8.21.0 (which had stopped matching the installed 8.21.3).
+  "ws@>=8.0.0 <8.23.0": ">=8.23.0 <9.0.0"
   "smol-toml@<1.6.1": ">=1.6.1"
   # GHSA-7q85-xj36-vmfc (ZIP allocation DoS) and GHSA-vwc7-r8mq-g2x9
   # (extraction through destination symlinks); 0.6.1 fixes both upstream.
