@@ -14,6 +14,11 @@
       "description": "Hold TypeScript on 6.x in both the root app and the Sanity studio. TS 7 (the Go-native compiler) drops the JavaScript compiler API: the package's main entry only exports a version string. typescript-eslint loads that API, so `eslint .` crashes on TS 7 ('Cannot read properties of undefined (reading Cjs)') and the CI lint job fails. Tested Nov 2026 with typescript 7.0.2: `tsc --noEmit` and `next build` both pass (about 0.8s vs 5.4s on TS 6), so ESLint is the only blocker. typescript-eslint 8.72.1 still declares a peer of typescript '<6.1.0'. Lift this rule once typescript-eslint supports TS 7, then bump `typescript` in package.json and sanity/appalachian-cryptid/package.json together. PR #86 (the closed v7 update) was closed for this same reason.",
       "matchPackageNames": ["typescript"],
       "allowedVersions": "<7.0.0"
+    },
+    {
+      "description": "Let this repo's ESLint onto the v10 line, overriding the shared preset's `<10.0.0` hold (other folklorevault repos keep it). Moved to eslint 10.16.0 with eslint-config-next 16.5.1 and typescript-eslint 8.75.0 in Dec 2026: `eslint .` is clean, and a canary file with deliberate violations still trips react-hooks/rules-of-hooks, react/jsx-key and jsx-a11y/alt-text, the same output as ESLint 9. eslint-plugin-react 7.37.5, -import 2.32.0 and -jsx-a11y 6.10.2 still declare peers that stop at ^9, so pnpm warns, but they run. The Sanity studio pins its own eslint and is not linted in CI.",
+      "matchPackageNames": ["eslint"],
+      "allowedVersions": "<11.0.0"
     }
   ]
 }
