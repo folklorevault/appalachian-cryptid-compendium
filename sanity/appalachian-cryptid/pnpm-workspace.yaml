@@ -45,7 +45,9 @@ overrides:
   # minimatch GHSA-g3hv-75wg-m249 — DoS via globparts amplification. Fixed only in 11.0.1, never
   # backported. Reaches the studio via @sanity/cli (@oclif/core and friends) on 10.x; 11.x keeps
   # 10.x's CommonJS/ESM named exports. Verified with `sanity build` and `eslint .` after the bump.
-  "minimatch@<11.0.1": ">=11.0.1 <12.0.0"
+  # Ceiling raised to <11.0.10 for GHSA-cf2h-pxjq-68xw (quadratic compile, 11.0.0-11.0.6) and
+  # GHSA-3924-r96c-gp9w (proto-key cache bypass, 11.0.6-11.0.9); both fixed on the 11.x line.
+  "minimatch@<11.0.10": ">=11.0.10 <12.0.0"
   "ws@>=8.0.0 <8.21.0": ">=8.21.0"
   "smol-toml@<1.6.1": ">=1.6.1"
   # GHSA-7q85-xj36-vmfc (ZIP allocation DoS) and GHSA-vwc7-r8mq-g2x9
