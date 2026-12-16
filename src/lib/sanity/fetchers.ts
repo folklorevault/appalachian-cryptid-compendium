@@ -33,6 +33,13 @@ import {
   eventsReferencingQuery,
   eventSlugsQuery,
   eventSlugsWithDatesQuery,
+  standingFilesListQuery,
+  standingFileBySlugQuery,
+  standingFileSlugsQuery,
+  standingFileSlugsWithDatesQuery,
+  standingFilesForCaseQuery,
+  standingFileEventsQuery,
+  standingFilesForEventQuery,
 } from "./queries";
 import { cryptids as staticCryptids } from "@/data/cryptids";
 import type {
@@ -49,6 +56,11 @@ import type {
   SanityHomepageAnomaliesDesk,
   FeedItem,
   SanityEvent,
+  SanityStandingFile,
+  SanityStandingFileListItem,
+  StandingFileBacklink,
+  StandingFileEvent,
+  StandingFileEventLink,
 } from "@/types/sanity";
 import { bulletins as staticBulletins, bulletinToListItem } from "@/data/bulletins";
 
@@ -554,4 +566,92 @@ export async function fetchEventSlugs(): Promise<string[]> {
 
 export async function fetchEventSlugsWithDates(): Promise<SlugWithDate[]> {
   return (await sanityFetch<SlugWithDate[]>(eventSlugsWithDatesQuery, undefined, ["events"])) ?? [];
+}
+
+// ── Standing file fetchers ───────────────────────────────────
+// Sanity-only, like anomalies and events: with no Sanity there are no
+// standing files, and every page or row that shows them renders nothing.
+//
+// Tags: a standing file shows case file names and blurbs, bulletins and
+// events, so its fetches carry those tags too. Case file and event pages
+// carry "standingFiles" on their backlink fetches, so publishing a standing
+// file refreshes the pages it points at.
+
+export async function fetchStandingFiles(): Promise<SanityStandingFileListItem[]> {
+  return (
+    (await sanityFetch<SanityStandingFileListItem[]>(standingFilesListQuery, undefined, [
+      "standingFiles",
+      "cryptids",
+      "anomalies",
+    ])) ?? []
+  );
+}
+
+/** Open standing files only: an in-preparation file has no page. */
+export const fetchStandingFileBySlug = cache(async (
+  slug: string
+): Promise<SanityStandingFile | null> => {
+  return sanityFetch<SanityStandingFile>(standingFileBySlugQuery, { slug }, [
+    "standingFiles",
+    `standingFile-${slug}`,
+    "cryptids",
+    "anomalies",
+    "bulletins",
+  ]);
+});
+
+export async function fetchStandingFileSlugs(): Promise<string[]> {
+  return (await sanityFetch<string[]>(standingFileSlugsQuery, undefined, ["standingFiles"])) ?? [];
+}
+
+export async function fetchStandingFileSlugsWithDates(): Promise<SlugWithDate[]> {
+  return (
+    (await sanityFetch<SlugWithDate[]>(standingFileSlugsWithDatesQuery, undefined, [
+      "standingFiles",
+    ])) ?? []
+  );
+}
+
+/** Open standing files that gather a cryptid or anomaly (by document _id). */
+export async function fetchStandingFilesForCase(id: string): Promise<StandingFileBacklink[]> {
+  return (
+    (await sanityFetch<StandingFileBacklink[]>(standingFilesForCaseQuery, { id }, [
+      "standingFiles",
+      "cryptids",
+      "anomalies",
+    ])) ?? []
+  );
+}
+
+/**
+ * Up to four upcoming events for a standing file. `today` is YYYY-MM-DD in
+ * Eastern time (see todayISO), so an event stays listed through its last day.
+ */
+export async function fetchStandingFileEvents(
+  match: { refs?: string[]; legends?: string[] } | undefined,
+  today: string
+): Promise<StandingFileEvent[]> {
+  const refs = match?.refs ?? [];
+  const legends = match?.legends ?? [];
+  if (refs.length === 0 && legends.length === 0) return [];
+  return (
+    (await sanityFetch<StandingFileEvent[]>(
+      standingFileEventsQuery,
+      { refs, legends, today },
+      ["events", "standingFiles"]
+    )) ?? []
+  );
+}
+
+/** Open standing files whose events match this event, for its "lore behind it" line. */
+export async function fetchStandingFilesForEvent(
+  event: Pick<SanityEvent, "legend" | "subjects">
+): Promise<StandingFileEventLink[]> {
+  return (
+    (await sanityFetch<StandingFileEventLink[]>(
+      standingFilesForEventQuery,
+      { refs: (event.subjects ?? []).map((s) => s._id), legend: event.legend ?? "" },
+      ["standingFiles", "events"]
+    )) ?? []
+  );
 }

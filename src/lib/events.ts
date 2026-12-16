@@ -125,7 +125,9 @@ const parts = (iso: string) => ({
  * "Mar 6–7, 2027", "Sep 30 – Oct 2, 2027", "May 2, 2026", or just the year when
  * a past edition has no dates on file.
  */
-export function formatEditionDates(edition: SanityEventEdition): string {
+export function formatEditionDates(
+  edition: Pick<SanityEventEdition, "year" | "startDate" | "endDate">
+): string {
   if (!edition.startDate) return String(edition.year);
   const s = parts(edition.startDate);
   const startLabel = `${MONTH_ABBR[s.month - 1]} ${s.day}`;

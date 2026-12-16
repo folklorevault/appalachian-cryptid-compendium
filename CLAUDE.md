@@ -46,6 +46,8 @@ Pages live in `src/app/` using Next.js file-based routing:
 - `anomaly/[slug]/page.tsx` — Anomaly detail (SSG)
 - `bulletins/page.tsx` — Bureau bulletins listing
 - `bulletin/[slug]/page.tsx` — Bulletin detail (SSG)
+- `standing-files/page.tsx` — Standing Files index (SF-###); `#what-is-a-standing-file` explains them
+- `standing-files/[slug]/page.tsx` — Standing file hub (SSG, open files only, revalidates daily for its events box)
 - `map/page.tsx` — Interactive Mapbox sighting map
 - `report/page.tsx` — Public sighting report form
 - `about/page.tsx` — About page
@@ -68,7 +70,7 @@ Pages live in `src/app/` using Next.js file-based routing:
 
 - **Sanity Studio**: `sanity/appalachian-cryptid/` — **this is the deployed studio**
   - Studio URL: `appalachian-cryptid.sanity.studio`
-  - Schemas: `sanity/appalachian-cryptid/schemaTypes/` — `cryptid`, `anomaly`, `bulletin`, `sighting`, `sightingReport`, `caseFileSection`, `homepageAnomaliesDesk` (singleton), `linkInBio`
+  - Schemas: `sanity/appalachian-cryptid/schemaTypes/` — `cryptid`, `anomaly`, `bulletin`, `sighting`, `sightingReport`, `caseFileSection`, `homepageAnomaliesDesk` (singleton), `linkInBio`, `event`, `eventSubmission`, `standingFile`
 - **Client**: `src/lib/sanity/client.ts` — Sanity client config
 - **Image helper**: `src/lib/sanity/image.ts` — `urlFor()` image URL builder
 - **GROQ queries**: `src/lib/sanity/queries.ts`
@@ -89,7 +91,8 @@ This allows development without a configured Sanity project.
 
 - Fetches use Next.js `next: { tags: [...] }` for tag-based caching
 - Sanity webhook calls `/api/revalidate` to invalidate specific tags on content changes
-- Tags: `"cryptids"`, `"cryptid-{slug}"`, `"anomalies"`, `"anomaly-{slug}"`, `"bulletins"`, `"bulletin-{slug}"`
+- Tags: `"cryptids"`, `"cryptid-{slug}"`, `"anomalies"`, `"anomaly-{slug}"`, `"bulletins"`, `"bulletin-{slug}"`, `"events"`, `"event-{slug}"`, `"standingFiles"`, `"standingFile-{slug}"`
+- Standing files: a case file page finds the standing files that gather it with a reverse query (`fetchStandingFilesForCase`), so case files need no field of their own. Hub links name each file; files link back with the hub's `topicLabel`, never a creature name
 
 ### Frontend Patterns
 

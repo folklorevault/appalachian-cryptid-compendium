@@ -42,8 +42,13 @@ import {
   fetchRelatedAnomalies,
   fetchBulletinsReferencing,
   fetchEventsReferencing,
+  fetchStandingFilesForCase,
 } from "@/lib/sanity/fetchers";
 import { WhereToCelebrate } from "@/components/WhereToCelebrate";
+import {
+  CrossReferenceTabs,
+  AlsoInStandingFile,
+} from "@/components/standing-files/StandingFileBacklinks";
 import { urlFor } from "@/lib/sanity/image";
 import {
   formatFileNo,
@@ -152,7 +157,7 @@ export default async function AnomalyDetailPage({
     notFound();
   }
 
-  const [relatedAnomalies, referencingBulletins, celebrations] = await Promise.all([
+  const [relatedAnomalies, referencingBulletins, celebrations, standingFiles] = await Promise.all([
     fetchRelatedAnomalies(
       anomaly.slug?.current,
       anomaly.anomalyType,
@@ -160,6 +165,7 @@ export default async function AnomalyDetailPage({
     ),
     fetchBulletinsReferencing(anomaly._id),
     fetchEventsReferencing(anomaly._id),
+    fetchStandingFilesForCase(anomaly._id),
   ]);
 
   const imageUrl = anomaly.image
@@ -268,6 +274,8 @@ export default async function AnomalyDetailPage({
 
             <div className="grid gap-8 pt-10 pb-12 md:grid-cols-[minmax(0,1fr)_240px] md:items-end md:gap-14 lg:grid-cols-[minmax(0,1fr)_280px] lg:pt-12 lg:pb-14">
               <div className="min-w-0">
+                {/* Standing files that gather this case file */}
+                <CrossReferenceTabs files={standingFiles} />
                 {fileNo && (
                   <p className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1 mb-3">
                     <span className="font-display font-bold text-7xl lg:text-8xl leading-none text-bureau-rust tabular-nums">
@@ -593,6 +601,9 @@ export default async function AnomalyDetailPage({
         )}
 
         <div className="max-w-6xl mx-auto px-6 lg:px-8 pt-8 pb-8">
+          {/* Sibling files from its lowest-numbered standing file */}
+          <AlsoInStandingFile files={standingFiles} />
+
           {/* Source Documents — quiet citations list */}
           <CaseSources sources={anomaly.sources} />
 

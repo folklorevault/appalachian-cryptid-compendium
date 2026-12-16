@@ -11,6 +11,7 @@ import marginNote from './marginNote'
 import specimenRecord from './specimenRecord'
 import event from './event'
 import eventSubmission from './eventSubmission'
+import standingFile from './standingFile'
 
 // Shared object types (caseFileSection, sighting, table, marginNote,
 // specimenRecord) are registered before the documents that reference them.
@@ -28,4 +29,5 @@ export const schemaTypes = [
   homepageAnomaliesDesk,
   event,
   eventSubmission,
+  standingFile,
 ]

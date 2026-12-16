@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { fetchEventBySlug, fetchEventSlugs } from "@/lib/sanity/fetchers";
+import {
+  fetchEventBySlug,
+  fetchEventSlugs,
+  fetchStandingFilesForEvent,
+} from "@/lib/sanity/fetchers";
+import { standingFilePath, topicOf } from "@/lib/standingFiles";
 import { Footer } from "@/components/Footer";
 import {
   StructuredData,
@@ -98,6 +103,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const status = eventStatus(event, today);
   const year = pageYear(status, today);
   const editions = [...(event.editions ?? [])].sort((a, b) => b.year - a.year);
+  const standingFiles = await fetchStandingFilesForEvent(event);
 
   return (
     <div className="min-h-screen bg-background">
@@ -186,6 +192,21 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                   {event.summary}
                 </p>
               )}
+              {standingFiles.map((file) => (
+                <p
+                  key={file._id}
+                  className="font-typewriter text-sm tracking-type text-muted-foreground max-w-[60ch] mb-8"
+                >
+                  The lore behind it:{" "}
+                  <Link
+                    href={standingFilePath(file.slug)}
+                    className="text-primary underline underline-offset-4 decoration-1 hover:decoration-2"
+                  >
+                    {topicOf(file)}, Standing File {file.sfNumber}
+                  </Link>
+                  .
+                </p>
+              ))}
               <h2 className="font-display font-bold text-xl text-foreground pb-2 border-b-2 border-foreground">
                 The record
               </h2>
