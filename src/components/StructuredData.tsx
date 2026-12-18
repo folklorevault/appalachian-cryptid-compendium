@@ -229,9 +229,37 @@ interface EventSchema {
   };
 }
 
+/** A standing file: an Article with a named author, plus its case files. */
+interface StandingFileSchema {
+  "@context": "https://schema.org";
+  "@graph": [
+    {
+      "@type": "Article";
+      "@id": string;
+      headline: string;
+      alternativeHeadline?: string;
+      description: string;
+      image?: string;
+      dateModified: string;
+      author: { "@type": "Person"; name: string };
+      publisher: ArticleSchema["publisher"];
+      mainEntityOfPage: { "@type": "WebPage"; "@id": string };
+      hasPart: { "@id": string };
+    },
+    {
+      "@type": "ItemList";
+      "@id": string;
+      name: string;
+      numberOfItems: number;
+      itemListOrder: "https://schema.org/ItemListOrderAscending";
+      itemListElement: Array<{ "@type": "ListItem"; position: number; name: string; url: string }>;
+    },
+  ];
+}
+
 type StructuredDataProps = {
-  type: "website" | "article" | "breadcrumb" | "collection" | "faq" | "blog" | "blogPosting" | "itemList" | "event";
-  data: WebSiteSchema | ArticleSchema | BreadcrumbSchema | CollectionPageSchema | FAQPageSchema | BlogSchema | BlogPostingSchema | ItemListSchema | EventSchema;
+  type: "website" | "article" | "breadcrumb" | "collection" | "faq" | "blog" | "blogPosting" | "itemList" | "event" | "standingFile";
+  data: WebSiteSchema | ArticleSchema | BreadcrumbSchema | CollectionPageSchema | FAQPageSchema | BlogSchema | BlogPostingSchema | ItemListSchema | EventSchema | StandingFileSchema;
 };
 
 export function StructuredData({ type, data }: StructuredDataProps) {
@@ -610,5 +638,61 @@ export function createEventSchema(event: {
       })),
     }),
     ...(offers && { offers }),
+  };
+}
+
+// Standing files (SF-###): the hub is an Article revised in place, so
+// dateModified tracks the file's "Rev." date. The ItemList carries the case
+// files in card order, which tells search engines what the hub gathers.
+export function createStandingFileSchema(file: {
+  title: string;
+  subtitle?: string;
+  description: string;
+  slug: string;
+  revisedAt: string;
+  image?: string;
+  caseFiles: Array<{ name: string; path: string }>;
+}): StandingFileSchema {
+  const baseUrl = "https://appalachiancryptid.com";
+  const url = `${baseUrl}/standing-files/${file.slug}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "@id": `${url}#article`,
+        headline: file.title,
+        alternativeHeadline: file.subtitle,
+        description: file.description,
+        image: file.image
+          ? file.image.startsWith("http")
+            ? file.image
+            : `${baseUrl}${file.image}`
+          : undefined,
+        dateModified: file.revisedAt,
+        author: { "@type": "Person", name: "Katy Welborn" },
+        publisher: {
+          "@type": "Organization",
+          name: "Appalachian Cryptid Field Guide",
+          url: baseUrl,
+          logo: { "@type": "ImageObject", url: `${baseUrl}/og-image.jpg` },
+        },
+        mainEntityOfPage: { "@type": "WebPage", "@id": url },
+        hasPart: { "@id": `${url}#case-files` },
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${url}#case-files`,
+        name: `${file.title}: case files`,
+        numberOfItems: file.caseFiles.length,
+        itemListOrder: "https://schema.org/ItemListOrderAscending",
+        itemListElement: file.caseFiles.map((c, index) => ({
+          "@type": "ListItem" as const,
+          position: index + 1,
+          name: c.name,
+          url: `${baseUrl}${c.path}`,
+        })),
+      },
+    ],
   };
 }

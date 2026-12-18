@@ -410,3 +410,92 @@ export interface SanityEvent {
   editions?: SanityEventEdition[]
   lastCheckedAt?: string
 }
+
+// ── Standing files ──────────────────────────────────────────
+
+export type StandingFileStatus = 'open' | 'in-preparation'
+
+/** A standing file as listed on the index, the homepage band and the "Other standing files" strip. */
+export interface SanityStandingFileListItem {
+  _id: string
+  sfNumber: string
+  title: string
+  slug: string
+  status: StandingFileStatus
+  revisedAt: string
+  summary: string
+  /** Case file names in card order (missing references dropped). */
+  members: string[]
+}
+
+/** One gathered case file, with the reference resolved. */
+export interface SanityStandingFileEntry {
+  _key: string
+  placeLabel?: string
+  /** The entry's own blurb, else the case file's description. */
+  blurb?: string
+  file: {
+    _id: string
+    _type: 'cryptid' | 'anomaly'
+    name: string
+    slug: string
+    /** Cryptid classification or anomaly type, for the card label. */
+    kind?: string
+  }
+}
+
+export interface SanityGlossaryEntry {
+  _key: string
+  term: string
+  definition: unknown[]
+}
+
+export interface SanityStandingFile extends SanityStandingFileListItem {
+  _updatedAt: string
+  subtitle?: string
+  topicLabel?: string
+  lede: unknown[]
+  shortAnswer?: string
+  caseFiles: SanityStandingFileEntry[]
+  body: unknown[]
+  glossary?: SanityGlossaryEntry[]
+  relatedBulletins?: SanityBulletinListItem[]
+  eventsMatch?: { refs?: string[]; legends?: string[] }
+  eventsFallback?: Array<{ _key: string; name: string; town?: string; cadence?: string }>
+  recommendations?: string[]
+  reportPrompt?: string
+  statusLine?: string
+  metaTitle: string
+  metaDescription: string
+  ogImage?: SanityImage & { alt?: string }
+}
+
+/** An upcoming event matched to a standing file, with its next edition. */
+export interface StandingFileEvent {
+  _id: string
+  name: string
+  town: string
+  state: string
+  slug: string
+  next: { startDate: string; endDate?: string; year: number }
+}
+
+/** What a cryptid or anomaly page needs to link back to the standing files it is in. */
+export interface StandingFileBacklink {
+  _id: string
+  sfNumber: string
+  title: string
+  topicLabel?: string
+  slug: string
+  fileCount: number
+  siblings: Array<{ _id: string; name: string; slug: string; type: 'cryptid' | 'anomaly'; kind?: string }>
+}
+
+/** The "lore behind it" line on event pages. */
+export interface StandingFileEventLink {
+  _id: string
+  sfNumber: string
+  title: string
+  topicLabel?: string
+  slug: string
+}

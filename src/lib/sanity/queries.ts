@@ -453,3 +453,107 @@ export const eventSlugsQuery = `*[_type == "event" && defined(slug.current)].slu
 
 // Slugs with _updatedAt (for sitemap)
 export const eventSlugsWithDatesQuery = `*[_type == "event" && defined(slug.current)]{ "slug": slug.current, _updatedAt }`;
+
+// ── STANDING FILES ───────────────────────────────────────────
+// Evergreen hubs at /standing-files/{slug}. Only open files get a page;
+// in-preparation ones still list (dimmed, unlinked) on the index and band.
+
+const standingFileListFields = `
+  _id,
+  sfNumber,
+  title,
+  "slug": slug.current,
+  status,
+  revisedAt,
+  summary,
+  "members": caseFiles[defined(file->name)].file->name
+`;
+
+export const standingFilesListQuery = `*[_type == "standingFile" && defined(slug.current) && defined(sfNumber)]
+  | order(sfNumber asc) {
+  ${standingFileListFields}
+}`;
+
+export const standingFileBySlugQuery = `*[_type == "standingFile" && status == "open" && slug.current == $slug][0] {
+  ${standingFileListFields},
+  _updatedAt,
+  subtitle,
+  topicLabel,
+  lede,
+  shortAnswer,
+  "caseFiles": caseFiles[defined(file->slug.current)] {
+    _key,
+    placeLabel,
+    "blurb": coalesce(blurb, file->description),
+    "file": file-> {
+      _id,
+      _type,
+      name,
+      "slug": slug.current,
+      "kind": coalesce(anomalyType, classification)
+    }
+  },
+  body,
+  glossary[] { _key, term, definition },
+  relatedBulletins[]-> { ${bulletinListFields} },
+  "eventsMatch": { "refs": eventsMatch.cases[]._ref, "legends": eventsMatch.legends },
+  eventsFallback[] { _key, name, town, cadence },
+  recommendations,
+  reportPrompt,
+  statusLine,
+  metaTitle,
+  metaDescription,
+  ogImage
+}`;
+
+export const standingFileSlugsQuery = `*[_type == "standingFile" && status == "open" && defined(slug.current)].slug.current`;
+
+// For the sitemap: lastmod comes from revisedAt, the date the file says it changed.
+export const standingFileSlugsWithDatesQuery = `*[_type == "standingFile" && status == "open" && defined(slug.current)]{
+  "slug": slug.current,
+  "_updatedAt": coalesce(revisedAt, _updatedAt)
+}`;
+
+// Open standing files that gather a given case file, lowest number first,
+// with up to three sibling files for the "Also in this standing file" row.
+export const standingFilesForCaseQuery = `*[_type == "standingFile" && status == "open" && $id in caseFiles[].file._ref]
+  | order(sfNumber asc) {
+  _id,
+  sfNumber,
+  title,
+  topicLabel,
+  "slug": slug.current,
+  "fileCount": count(caseFiles[defined(file->slug.current)]),
+  "siblings": caseFiles[file._ref != $id && defined(file->slug.current)][0...3].file-> {
+    _id,
+    name,
+    "slug": slug.current,
+    "type": _type,
+    "kind": coalesce(anomalyType, classification)
+  }
+}`;
+
+// Upcoming events for a standing file: an event matches when its case files
+// include one of $refs or its "Celebrates" value is one of $legends. Event
+// days are plain dates in editions[]; $today is YYYY-MM-DD in Eastern time.
+export const standingFileEventsQuery = `*[_type == "event" && defined(slug.current)
+  && (count((subjects[]._ref)[@ in $refs]) > 0 || legend in $legends)
+  && count(editions[coalesce(endDate, startDate) >= $today]) > 0] {
+  _id,
+  name,
+  town,
+  state,
+  "slug": slug.current,
+  "next": editions[coalesce(endDate, startDate) >= $today] | order(startDate asc)[0] { startDate, endDate, year }
+} | order(next.startDate asc)[0...4]`;
+
+// The reverse: open standing files whose events match a given event.
+export const standingFilesForEventQuery = `*[_type == "standingFile" && status == "open"
+  && (count(eventsMatch.cases[_ref in $refs]) > 0 || $legend in eventsMatch.legends)]
+  | order(sfNumber asc) {
+  _id,
+  sfNumber,
+  title,
+  topicLabel,
+  "slug": slug.current
+}`;

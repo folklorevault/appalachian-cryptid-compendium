@@ -5,6 +5,7 @@ import {
   fetchBulletins,
   fetchAnomalies,
   fetchHomepageAnomaliesDesk,
+  fetchStandingFiles,
 } from "@/lib/sanity/fetchers";
 import { CryptidCaseFileIndex } from "@/components/CryptidCaseFileIndex";
 import { CryptidFilters } from "@/components/CryptidFilters";
@@ -14,6 +15,7 @@ import { FeaturedCryptid } from "@/components/FeaturedCryptid";
 import { BulletinTeaser } from "@/components/BulletinTeaser";
 import { SightingsMapTeaser } from "@/components/SightingsMapTeaser";
 import { AnomaliesDeskBand } from "@/components/AnomaliesDeskBand";
+import { StandingFilesBand } from "@/components/standing-files/StandingFilesBand";
 import { ReportSightingCTA } from "@/components/ReportSightingCTA";
 import { Footer } from "@/components/Footer";
 import {
@@ -31,11 +33,12 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [cryptids, bulletins, anomalies, anomaliesDesk] = await Promise.all([
+  const [cryptids, bulletins, anomalies, anomaliesDesk, standingFiles] = await Promise.all([
     fetchCryptids(),
     fetchBulletins(),
     fetchAnomalies(),
     fetchHomepageAnomaliesDesk(),
+    fetchStandingFiles(),
   ]);
 
   const featuredCryptid =
@@ -177,6 +180,9 @@ export default async function Home() {
 
         {/* ── Anomalies Desk: things without bodies, edited in Sanity ─ */}
         <AnomaliesDeskBand desk={anomaliesDesk} anomalies={anomalies} />
+
+        {/* ── Standing Files: cases gathered by why (hidden until one exists) ─ */}
+        <StandingFilesBand files={standingFiles} />
 
         {/* ── Sightings Map Teaser ──────────────────────────────────── */}
         <SightingsMapTeaser />

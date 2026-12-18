@@ -63,6 +63,14 @@ export async function POST(request: NextRequest) {
       // celebrate" box — refresh them the same way bulletin backlinks are.
       revalidateTag("cryptids", "max");
       revalidateTag("anomalies", "max");
+    } else if (type === "standingFile") {
+      revalidateTag("standingFiles", "max");
+      if (slug) {
+        revalidateTag(`standingFile-${slug}`, "max");
+      }
+      // Case file pages ("Cross-referenced in"), event pages ("The lore
+      // behind it") and the homepage band read standing files through fetches
+      // tagged "standingFiles", so the tag above refreshes them as well.
     } else {
       // For unknown types, revalidate everything
       revalidateTag("sanity", "max");
