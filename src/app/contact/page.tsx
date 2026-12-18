@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CopyEmailButton, EmailLink } from "@/components/ContactEmail";
+import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { SHARE_IMAGE } from "@/lib/share-image";
@@ -107,13 +108,13 @@ export default function ContactPage() {
                 Everything comes to one inbox, and I read every message myself.
               </p>
               <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                <EmailLink
-                  location="contact_hero"
+                <a
+                  href="#write"
                   className="inline-flex min-h-11 items-center border border-bureau-rust-ink px-5 font-typewriter text-xs uppercase tracking-label text-bureau-paper transition-colors hover:bg-bureau-rust-ink hover:text-bureau-ink"
                 >
-                  Email the Bureau
-                  <span aria-hidden="true">{" →"}</span>
-                </EmailLink>
+                  Send a message
+                  <span aria-hidden="true">{" ↓"}</span>
+                </a>
                 <CopyEmailButton
                   location="contact_hero"
                   className="inline-flex min-h-11 items-center font-typewriter text-xs uppercase tracking-label text-bureau-manila-light underline decoration-dotted underline-offset-4 hover:decoration-solid"
@@ -145,6 +146,23 @@ export default function ContactPage() {
                 </div>
               ))}
             </dl>
+          </div>
+        </section>
+
+        {/* ── The form: name, email, topic, message ─────────────────── */}
+        <section
+          id="write"
+          aria-labelledby="write-heading"
+          className="mx-auto max-w-6xl scroll-mt-24 px-6 pt-16 lg:px-8 lg:pt-20"
+        >
+          <div className="grid gap-x-14 lg:grid-cols-[12rem_minmax(0,1fr)]">
+            <h2
+              id="write-heading"
+              className="mb-6 font-typewriter text-xs font-normal uppercase tracking-eyebrow text-muted-foreground lg:pt-2"
+            >
+              Send a message
+            </h2>
+            <ContactForm />
           </div>
         </section>
 
