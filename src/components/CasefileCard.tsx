@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
-import { MapPin, ArrowRight } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { memo } from "react";
 import { urlFor } from "@/lib/sanity/image";
 import { LabelTape } from "@/components/EvidenceChip";
@@ -128,13 +128,6 @@ export const CasefileCard = memo(({ type, data, priority = false }: CasefileCard
             </p>
           )}
 
-          {/* View case file CTA */}
-          <div className="pt-2 border-t border-border">
-            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary group-hover:gap-2.5 transition-all">
-              View case file
-              <ArrowRight className="h-4 w-4" />
-            </span>
-          </div>
         </CardContent>
       </Card>
     </Link>

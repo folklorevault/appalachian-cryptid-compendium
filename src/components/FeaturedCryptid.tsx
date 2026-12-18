@@ -22,7 +22,7 @@ export function FeaturedCryptid({ cryptid }: FeaturedCryptidProps) {
   } = cryptid;
 
   const imageUrl = gridImage
-    ? urlFor(gridImage).width(272).height(392).fit("crop").quality(70).auto("format").url()
+    ? urlFor(gridImage).width(416).height(608).fit("crop").quality(70).auto("format").url()
     : null;
 
   const blurUrl = gridImage
@@ -41,19 +41,21 @@ export function FeaturedCryptid({ cryptid }: FeaturedCryptidProps) {
         {slug.current.slice(0, 4).replace(/-+$/, "").toUpperCase()}
       </span>
 
-      {/* Folder body */}
+      {/* Folder body. The print grows with the folder (large on desktop, where
+          it sets the folder's height to match the bulletin card) and shrinks in
+          the narrow tablet half-column so the text keeps room beside it. */}
       <div className="case-folder flex-1 flex flex-col sm:flex-row gap-5 p-5.5 pb-4.5">
         {/* Photo as paperclipped print */}
         <div className="relative flex-none self-center sm:self-start rotate-[1.6deg]">
           <div className="paper-clip" aria-hidden="true" />
           <div className="photo-mat">
-            <div className="relative w-[136px] h-[196px] overflow-hidden">
+            <div className="relative w-44 h-64 md:w-36 md:h-52 lg:w-52 lg:h-76 overflow-hidden">
               {imageUrl ? (
                 <Image
                   src={imageUrl}
                   alt={imageAlt || name}
                   fill
-                  sizes="136px"
+                  sizes="(min-width: 1024px) 208px, (min-width: 768px) 144px, 176px"
                   priority
                   placeholder="blur"
                   blurDataURL={blurUrl ?? undefined}
@@ -118,7 +120,7 @@ export function FeaturedCryptid({ cryptid }: FeaturedCryptidProps) {
           </dl>
 
           {description && (
-            <p className="font-sans text-sm text-foreground/85 leading-relaxed line-clamp-3 mb-3">
+            <p className="font-sans text-sm text-foreground/85 leading-relaxed line-clamp-4 lg:line-clamp-6 mb-3">
               {description}
             </p>
           )}
