@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { SanityBulletinListItem, BulletinCategory } from "@/types/sanity";
-import { BULLETIN_CATEGORIES } from "@/lib/bulletins";
+import { bulletinCategory } from "@/lib/bulletins";
 import { formatLedgerDate } from "@/lib/utils";
 
 function CategoryTag({ category }: { category: BulletinCategory }) {
-  const cat = BULLETIN_CATEGORIES[category];
+  const cat = bulletinCategory(category);
+  if (!cat) return null;
   const color = `hsl(var(${cat.cssVar}))`;
   return (
     <span

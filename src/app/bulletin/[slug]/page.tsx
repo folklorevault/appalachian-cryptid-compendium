@@ -26,7 +26,7 @@ import {
   fetchBulletinSlugs,
   fetchBulletins,
 } from "@/lib/sanity/fetchers";
-import { pickRelatedBulletins } from "@/lib/bulletins";
+import { bulletinCategory, pickRelatedBulletins } from "@/lib/bulletins";
 import { formatLongDate, truncateMeta } from "@/lib/utils";
 import type {
   BulletinCategory,
@@ -34,13 +34,6 @@ import type {
   SanityBulletinListItem,
 } from "@/types/sanity";
 import { SHARE_IMAGE } from "@/lib/share-image";
-
-const CATEGORY_LABELS: Record<BulletinCategory, string> = {
-  "field-terminology": "Field Terminology",
-  "regional-analysis": "Regional Analysis",
-  "cultural-brief": "Cultural Brief",
-  "operational-notice": "Operational Notice",
-};
 
 // ── Static params for build-time generation ──────────────
 
@@ -103,7 +96,7 @@ export default async function BulletinDetailPage({
     notFound();
   }
 
-  const categoryLabel = CATEGORY_LABELS[bulletin.category] ?? bulletin.category;
+  const categoryLabel = bulletinCategory(bulletin.category)?.label ?? bulletin.category;
 
   const allBulletins = await fetchBulletins();
   const relatedBulletins = pickRelatedBulletins(allBulletins, bulletin);

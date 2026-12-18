@@ -217,6 +217,7 @@ export type BulletinCategory =
   | 'regional-analysis'
   | 'cultural-brief'
   | 'operational-notice'
+  | 'case-file-bulletin'
 
 export interface SanityBulletinListItem {
   _id: string
