@@ -14,5 +14,9 @@ initBotId({
       path: "/api/event-submissions",
       method: "POST",
     },
+    {
+      path: "/api/contact",
+      method: "POST",
+    },
   ],
 });

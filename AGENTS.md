@@ -62,6 +62,7 @@ Pages live in `src/app/` using Next.js file-based routing:
 
 - `api/sightings/route.ts` — `POST` sighting reports (writes to Sanity as `sightingReport` documents)
 - `api/newsletter/route.ts` — `POST` newsletter signups (adds to Sequenzy, which starts the welcome sequence)
+- `api/contact/route.ts` — `POST` /contact form messages (emailed to the Bureau inbox via Sequenzy's transactional API, Reply-To set to the sender; private `contactMessage` draft kept in Sanity as a backup, with `emailDelivered`)
 - `api/revalidate/route.ts` — `POST` Sanity webhook handler (on-demand ISR via `revalidateTag`)
 
 ### Sanity CMS Integration
@@ -143,6 +144,7 @@ CSP and security headers are configured in `next.config.ts` via the `headers()` 
 - `SANITY_API_TOKEN` — Write token for sighting report submissions
 - `SANITY_WEBHOOK_SECRET` — Webhook verification secret
 - `SEQUENZY_API_KEY` — Sequenzy newsletter API key
+- `SEQUENZY_TRANSACTIONAL_KEY` — Sequenzy key with `transactional:send` (transactional-sender preset), used only by `/api/contact`
 
 ## Sanity Studio Setup
 
