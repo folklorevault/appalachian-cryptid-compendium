@@ -41,6 +41,7 @@ export default defineType({
           {title: 'Regional Analysis', value: 'regional-analysis'},
           {title: 'Cultural Brief', value: 'cultural-brief'},
           {title: 'Operational Notice', value: 'operational-notice'},
+          {title: 'Case File Bulletin', value: 'case-file-bulletin'},
         ],
         layout: 'dropdown',
       },

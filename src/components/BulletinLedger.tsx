@@ -4,36 +4,13 @@ import { useState, memo, useCallback, useMemo } from "react";
 import Link from "next/link";
 import type { SanityBulletinListItem, BulletinCategory } from "@/types/sanity";
 import { formatLedgerDate, formatLongDate } from "@/lib/utils";
+import { bulletinCategory } from "@/lib/bulletins";
 
-const CATEGORIES: Record<
-  BulletinCategory,
-  { label: string; abbr: string; cssVar: string }
-> = {
-  "field-terminology": {
-    label: "Field Terminology",
-    abbr: "FLD-TERM",
-    cssVar: "--bulletin-field-terminology",
-  },
-  "regional-analysis": {
-    label: "Regional Analysis",
-    abbr: "REG-ANLS",
-    cssVar: "--bulletin-regional-analysis",
-  },
-  "cultural-brief": {
-    label: "Cultural Brief",
-    abbr: "CULT-BRF",
-    cssVar: "--bulletin-cultural-brief",
-  },
-  "operational-notice": {
-    label: "Operational Notice",
-    abbr: "OPS-NTCE",
-    cssVar: "--bulletin-operational-notice",
-  },
-};
 
 
 function CategoryTag({ category }: { category: BulletinCategory }) {
-  const cat = CATEGORIES[category];
+  const cat = bulletinCategory(category);
+  if (!cat) return null;
   return (
     <span
       className="font-typewriter text-xs tracking-widest uppercase pb-px"

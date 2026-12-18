@@ -275,6 +275,7 @@ All colors MUST be HSL.
     --bulletin-regional-analysis: 40 55% 38%;
     --bulletin-cultural-brief: 270 25% 35%;
     --bulletin-operational-notice: 160 25% 35%;
+    --bulletin-case-file-bulletin: 8 45% 38%; /* rust: creature & anomaly write-ups */
 
     --shadow-2xs: 0 1px 3px 0px hsl(25 30% 20% / 0.05);
 
@@ -382,6 +383,7 @@ All colors MUST be HSL.
     --bulletin-regional-analysis: 40 55% 64%;
     --bulletin-cultural-brief: 270 30% 74%;
     --bulletin-operational-notice: 160 28% 64%;
+    --bulletin-case-file-bulletin: 8 55% 70%;
   }
 
   /* Physical plates (the Anomalies Desk ink plate, the sighting-grid map,

@@ -26,7 +26,23 @@ export const BULLETIN_CATEGORIES: Record<
     abbr: "OPS-NTCE",
     cssVar: "--bulletin-operational-notice",
   },
+  // Creature and anomaly write-ups ("The Wampus Cat: An Active Bureau File…").
+  "case-file-bulletin": {
+    label: "Case File Bulletin",
+    abbr: "CASE-FILE",
+    cssVar: "--bulletin-case-file-bulletin",
+  },
 };
+
+/**
+ * Category metadata, or null for a value this build doesn't know (a category
+ * added in the Studio before the site is redeployed). Callers drop the tag
+ * rather than crash the page.
+ */
+export function bulletinCategory(category: string | null | undefined) {
+  if (!category) return null;
+  return BULLETIN_CATEGORIES[category as BulletinCategory] ?? null;
+}
 
 // The "State Files: <state>" bulletins share this slug prefix and form a series.
 const STATE_FILE_PREFIX = "state-files-";

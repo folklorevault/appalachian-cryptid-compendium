@@ -1,31 +1,12 @@
 import Link from "next/link";
 import type { SanityBulletinListItem, BulletinCategory } from "@/types/sanity";
+import { bulletinCategory } from "@/lib/bulletins";
 import { formatLedgerDate } from "@/lib/utils";
 
-const CATEGORIES: Record<
-  BulletinCategory,
-  { abbr: string; cssVar: string }
-> = {
-  "field-terminology": {
-    abbr: "FLD-TERM",
-    cssVar: "--bulletin-field-terminology",
-  },
-  "regional-analysis": {
-    abbr: "REG-ANLS",
-    cssVar: "--bulletin-regional-analysis",
-  },
-  "cultural-brief": {
-    abbr: "CULT-BRF",
-    cssVar: "--bulletin-cultural-brief",
-  },
-  "operational-notice": {
-    abbr: "OPS-NTCE",
-    cssVar: "--bulletin-operational-notice",
-  },
-};
 
 function CategoryTag({ category }: { category: BulletinCategory }) {
-  const cat = CATEGORIES[category];
+  const cat = bulletinCategory(category);
+  if (!cat) return null;
   return (
     <span
       className="font-typewriter font-bold uppercase tracking-label text-tag shrink-0"
