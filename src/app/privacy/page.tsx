@@ -37,7 +37,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="mt-3 text-sm text-muted-foreground font-typewriter">
-            Last updated July 20, 2026
+            Last updated December 18, 2026
           </p>
         </div>
 
@@ -132,6 +132,13 @@ export default function PrivacyPage() {
             provide.
           </p>
           <p className="mb-4">
+            The contact form collects your name, email address, the topic you
+            choose, and your message. It is delivered to my inbox through
+            Sequenzy, and a private copy is stored in Sanity. Your email address
+            is used only to reply to you; writing in does not add you to the
+            newsletter.
+          </p>
+          <p className="mb-4">
             The optional sighting form may collect an account of the reported
             encounter and any name, email address, date, time, location, or
             other details you choose to include. Submissions are stored in
@@ -169,7 +176,7 @@ export default function PrivacyPage() {
           </p>
           <ul className="mb-4 list-disc space-y-1 pl-6">
             <li>Stripe for checkout and payment processing;</li>
-            <li>Sequenzy for newsletter delivery;</li>
+            <li>Sequenzy for newsletter delivery and contact form messages;</li>
             <li>Sanity for site content and optional submissions;</li>
             <li>Vercel for site hosting, analytics, and bot protection;</li>
             <li>Mapbox for the interactive map.</li>

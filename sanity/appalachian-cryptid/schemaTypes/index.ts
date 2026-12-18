@@ -12,6 +12,7 @@ import specimenRecord from './specimenRecord'
 import event from './event'
 import eventSubmission from './eventSubmission'
 import standingFile from './standingFile'
+import contactMessage from './contactMessage'
 
 // Shared object types (caseFileSection, sighting, table, marginNote,
 // specimenRecord) are registered before the documents that reference them.
@@ -30,4 +31,5 @@ export const schemaTypes = [
   event,
   eventSubmission,
   standingFile,
+  contactMessage,
 ]
