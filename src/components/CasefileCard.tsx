@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
-import { MapPin, ArrowRight } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { memo } from "react";
 import { urlFor } from "@/lib/sanity/image";
 import { LabelTape } from "@/components/EvidenceChip";
@@ -41,11 +41,14 @@ export const CasefileCard = memo(({ type, data, priority = false }: CasefileCard
 
   // A missing photo used to drop the whole card while the drawer counts still
   // included it. Keep the file and show an empty evidence mat instead.
+  // The drawer crops to 3:2 so names and summaries stay scannable; Sanity
+  // centres the crop on each image's hotspot, and the case file page keeps
+  // the full illustration.
   const imageUrl = gridImage
-    ? urlFor(gridImage).width(480).height(480).fit("crop").quality(60).auto("format").url()
+    ? urlFor(gridImage).width(600).height(400).fit("crop").quality(60).auto("format").url()
     : null;
   const blurUrl = gridImage
-    ? urlFor(gridImage).width(24).height(24).blur(12).quality(30).auto("format").url()
+    ? urlFor(gridImage).width(24).height(16).blur(12).quality(30).auto("format").url()
     : undefined;
 
   // File number based on slug
@@ -67,8 +70,8 @@ export const CasefileCard = memo(({ type, data, priority = false }: CasefileCard
           </span>
         </div>
 
-        {/* Image Section - Square aspect */}
-        <div className="relative aspect-square overflow-hidden bg-muted border-b-4 border-border group-hover:border-bureau-border transition-colors duration-200">
+        {/* Image Section - 3:2 crop */}
+        <div className="relative aspect-3/2 overflow-hidden bg-muted border-b-4 border-border group-hover:border-bureau-border transition-colors duration-200">
           {imageUrl ? (
             <Image
               src={imageUrl}
@@ -125,13 +128,6 @@ export const CasefileCard = memo(({ type, data, priority = false }: CasefileCard
             </p>
           )}
 
-          {/* View case file CTA */}
-          <div className="pt-2 border-t border-border">
-            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-primary group-hover:gap-2.5 transition-all">
-              View case file
-              <ArrowRight className="h-4 w-4" />
-            </span>
-          </div>
         </CardContent>
       </Card>
     </Link>
