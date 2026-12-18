@@ -9,7 +9,7 @@ function CategoryTag({ category }: { category: BulletinCategory }) {
   const color = `hsl(var(${cat.cssVar}))`;
   return (
     <span
-      className="inline-block px-1.5 py-0.5 border font-typewriter font-bold uppercase tracking-widest text-[9px] shrink-0"
+      className="inline-block px-1.5 py-0.5 border font-typewriter font-bold uppercase tracking-widest text-tag shrink-0"
       style={{ color, borderColor: color }}
     >
       {cat.abbr}
@@ -59,7 +59,7 @@ export function BulletinRefList({
               </div>
 
               {/* Title — the anchor text */}
-              <h3 className="font-display font-bold text-[15px] leading-snug text-foreground group-hover:text-primary transition-colors">
+              <h3 className="font-display font-bold text-base leading-snug text-foreground group-hover:text-primary transition-colors">
                 {bulletin.title}
               </h3>
 

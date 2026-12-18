@@ -66,7 +66,9 @@ export default async function StandingFilesIndexPage() {
           </div>
         </section>
 
-        <section aria-label="All standing files" className="max-w-6xl mx-auto px-6 lg:px-8 pb-12">
+        <section aria-labelledby="all-files-heading" className="max-w-6xl mx-auto px-6 lg:px-8 pb-12">
+          {/* Hidden: gives the cards' h3 titles a parent h2 for screen readers. */}
+          <h2 id="all-files-heading" className="sr-only">All standing files</h2>
           {files.length > 0 ? (
             <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {files.map((file) => (

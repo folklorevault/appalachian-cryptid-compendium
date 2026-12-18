@@ -190,7 +190,7 @@ export default async function StandingFilePage({
             </LabelTape>
             <LabelTape>{fileCountLabel(caseFiles.length)}</LabelTape>
           </div>
-          <h1 className="font-display font-bold text-foreground leading-[1.05] tracking-tight text-hero text-balance mb-2">
+          <h1 className="font-display font-bold text-foreground leading-[1.08] tracking-tight text-hero text-balance mb-2">
             {file.title}
           </h1>
           {file.subtitle && (

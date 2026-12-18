@@ -15,7 +15,7 @@ import { FeaturedCryptid } from "@/components/FeaturedCryptid";
 import { BulletinTeaser } from "@/components/BulletinTeaser";
 import { SightingsMapTeaser } from "@/components/SightingsMapTeaser";
 import { AnomaliesDeskBand } from "@/components/AnomaliesDeskBand";
-import { StandingFilesBand } from "@/components/standing-files/StandingFilesBand";
+import { StandingFilesStrip } from "@/components/standing-files/StandingFilesStrip";
 import { ReportSightingCTA } from "@/components/ReportSightingCTA";
 import { Footer } from "@/components/Footer";
 import {
@@ -161,6 +161,10 @@ export default async function Home() {
           </section>
         )}
 
+        {/* ── Standing Files: cases gathered by question, cryptid or anomaly
+            (outside the drawers on purpose; hidden until one is open) ─── */}
+        <StandingFilesStrip files={standingFiles} />
+
         {/* ── Cryptid Directory ─────────────────────────────────────── */}
         <section
           id="field-guide"
@@ -180,9 +184,6 @@ export default async function Home() {
 
         {/* ── Anomalies Desk: things without bodies, edited in Sanity ─ */}
         <AnomaliesDeskBand desk={anomaliesDesk} anomalies={anomalies} />
-
-        {/* ── Standing Files: cases gathered by why (hidden until one exists) ─ */}
-        <StandingFilesBand files={standingFiles} />
 
         {/* ── Sightings Map Teaser ──────────────────────────────────── */}
         <SightingsMapTeaser />

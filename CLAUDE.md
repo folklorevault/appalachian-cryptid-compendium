@@ -116,6 +116,7 @@ Every type size, tracking value and color should trace back to a named token in 
 | Homepage Anomalies Desk band headline only | `text-plate` | clamp, 76px max |
 | Cryptid detail H1 | `text-title` | 28px |
 | Section H2, card and ledger-row titles | `text-xl` | 20px |
+| Long-form H3 (subheads inside an essay or body) | `text-lg` | 18px |
 | Hero lede, long-form body | `text-base leading-relaxed` | 16px |
 | Card descriptions, secondary copy | `text-sm` | 14px |
 | Typewriter eyebrows, notes, chips, meta | `text-xs` | 12px |

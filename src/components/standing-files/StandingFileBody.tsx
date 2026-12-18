@@ -54,7 +54,7 @@ export function Glossary({ entries, heading }: { entries: SanityGlossaryEntry[];
   if (entries.length === 0) return null;
   return (
     <div className="my-6">
-      {heading && <h3 className="font-display font-bold text-xl text-foreground mb-3">{heading}</h3>}
+      {heading && <h3 className="font-display font-bold text-lg leading-tight text-foreground mb-3">{heading}</h3>}
       <dl className="border-t border-border">
         {entries.map((entry) => (
           <div
