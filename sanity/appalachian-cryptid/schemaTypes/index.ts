@@ -11,6 +11,7 @@ import marginNote from './marginNote'
 import specimenRecord from './specimenRecord'
 import event from './event'
 import eventSubmission from './eventSubmission'
+import standingFile from './standingFile'
 import contactMessage from './contactMessage'
 
 // Shared object types (caseFileSection, sighting, table, marginNote,
@@ -29,5 +30,6 @@ export const schemaTypes = [
   homepageAnomaliesDesk,
   event,
   eventSubmission,
+  standingFile,
   contactMessage,
 ]

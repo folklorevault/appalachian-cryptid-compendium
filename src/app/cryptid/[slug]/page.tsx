@@ -37,6 +37,10 @@ import { ReportSightingCTA } from "@/components/ReportSightingCTA";
 import { FieldSupplyDrop } from "@/components/FieldSupplyDrop";
 import { BulletinRefList } from "@/components/BulletinRefList";
 import { WhereToCelebrate } from "@/components/WhereToCelebrate";
+import {
+  CrossReferenceTabs,
+  AlsoInStandingFile,
+} from "@/components/standing-files/StandingFileBacklinks";
 import { Footer } from "@/components/Footer";
 import {
   fetchCryptidBySlug,
@@ -44,6 +48,7 @@ import {
   fetchRelatedCryptids,
   fetchBulletinsReferencing,
   fetchEventsReferencing,
+  fetchStandingFilesForCase,
 } from "@/lib/sanity/fetchers";
 import { urlFor } from "@/lib/sanity/image";
 
@@ -130,7 +135,7 @@ export default async function CryptidDetailPage({
     notFound();
   }
 
-  const [relatedCryptids, referencingBulletins, celebrations] = await Promise.all([
+  const [relatedCryptids, referencingBulletins, celebrations, standingFiles] = await Promise.all([
     fetchRelatedCryptids(
       cryptid.slug?.current,
       cryptid.region,
@@ -138,6 +143,7 @@ export default async function CryptidDetailPage({
     ),
     fetchBulletinsReferencing(cryptid._id),
     fetchEventsReferencing(cryptid._id),
+    fetchStandingFilesForCase(cryptid._id),
   ]);
 
   const imageUrl = cryptid.image
@@ -208,6 +214,9 @@ export default async function CryptidDetailPage({
         </div>
 
         <div className="max-w-6xl mx-auto px-6 pb-8">
+          {/* Standing files that gather this case file */}
+          <CrossReferenceTabs files={standingFiles} />
+
           {/* Cover Sheet — photo clipped to left, identifying info on right */}
           <div className="flex flex-col sm:flex-row gap-6 sm:gap-8 mb-10 items-start">
             {imageUrl && (
@@ -555,6 +564,9 @@ export default async function CryptidDetailPage({
               </div>
             </div>
           )}
+
+          {/* Sibling files from its lowest-numbered standing file */}
+          <AlsoInStandingFile files={standingFiles} />
 
           {/* Bulletins that reference this case file */}
           <BulletinRefList

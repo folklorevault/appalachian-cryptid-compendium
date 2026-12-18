@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { Search, X } from "lucide-react";
 import {
@@ -22,6 +22,10 @@ interface EventsDirectoryProps {
   nextUp: ReactNode;
 }
 
+const noSubscribe = () => () => {};
+const readUrlQuery = () =>
+  (new URLSearchParams(window.location.search).get("q") ?? "").slice(0, 80);
+
 const ADMISSION_LABEL = { free: "Free", ticketed: "Ticketed", mixed: "Free entry" } as const;
 
 /**
@@ -31,7 +35,12 @@ const ADMISSION_LABEL = { free: "Free", ticketed: "Ticketed", mixed: "Free entry
  */
 export function EventsDirectory({ months, intro, nextUp }: EventsDirectoryProps) {
   const [selectedState, setSelectedState] = useState("all");
-  const [query, setQuery] = useState("");
+  // Deep links like /events?q=Bigfoot (a standing file's "All Bigfoot events")
+  // open the calendar pre-searched. The page is static, so the server renders
+  // it unsearched and the browser applies ?q= once hydrated; typing replaces it.
+  const urlQuery = useSyncExternalStore(noSubscribe, readUrlQuery, () => "");
+  const [typedQuery, setQuery] = useState<string | null>(null);
+  const query = typedQuery ?? urlQuery;
   const terms = normalize(query).split(" ").filter(Boolean);
   const filtering = selectedState !== "all" || terms.length > 0;
   // Nothing published yet (e.g. before launch): no search, and an honest
