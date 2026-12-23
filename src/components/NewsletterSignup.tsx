@@ -73,8 +73,9 @@ const CompactSignup = ({ initialEmail }: { initialEmail?: string }) => {
       <div role="status" aria-live="polite" className="newsletter-paper memo-paper max-w-[34rem] mx-auto border border-border/40 rounded-sm px-5 py-4">
         <div className="flex items-center gap-3">
           <CheckCircle className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
-          <p className="text-sm font-typewriter text-foreground/80">
+          <p className="text-sm font-typewriter text-foreground/80 wrap-anywhere">
             Almost there. Check your inbox and confirm your address to get new case files.
+            It comes from hello@<wbr />news.<wbr />appalachiancryptid.com. Check spam if you don&apos;t see it.
           </p>
         </div>
       </div>
@@ -189,10 +190,11 @@ const FullSignup = () => {
             {/* Confirmation content */}
             <div role="status" aria-live="polite" className="flex items-start gap-3 mt-4 mb-4">
               <CheckCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
-              <div className="memo-body text-sm leading-relaxed">
+              <div className="memo-body text-sm leading-relaxed wrap-anywhere">
                 Your transmission address has been logged with the Bureau.
                 One last step: open the confirmation email we just sent and
                 click the link inside. Dispatches begin once you do.
+                It comes from hello@<wbr />news.<wbr />appalachiancryptid.com. Check spam if you don&apos;t see it.
               </div>
             </div>
 

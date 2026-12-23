@@ -27,6 +27,7 @@ export default function NewsletterSuccess() {
             Your transmission address has been logged with the Bureau.
             One last step: open the confirmation email we just sent and
             click the link inside. Dispatches begin once you do.
+            It comes from hello@<wbr />news.<wbr />appalachiancryptid.com. Check spam if you don&apos;t see it.
           </p>
           <Link href="/">
             <Button
