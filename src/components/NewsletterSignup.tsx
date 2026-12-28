@@ -74,8 +74,7 @@ const CompactSignup = ({ initialEmail }: { initialEmail?: string }) => {
         <div className="flex items-center gap-3">
           <CheckCircle className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
           <p className="text-sm font-typewriter text-foreground/80 wrap-anywhere">
-            Almost there. Check your inbox and confirm your address to get new case files.
-            It comes from hello@<wbr />news.<wbr />appalachiancryptid.com. Check spam if you don&apos;t see it.
+            Welcome to the Bureau. We’ll send new case files to your inbox.
           </p>
         </div>
       </div>
@@ -183,7 +182,7 @@ const FullSignup = () => {
                 Department of Unexplained Phenomena
               </div>
               <div className="memo-title mt-3">
-                Roster Addition — Pending Verification
+                Welcome to the Bureau
               </div>
             </div>
 
@@ -191,10 +190,8 @@ const FullSignup = () => {
             <div role="status" aria-live="polite" className="flex items-start gap-3 mt-4 mb-4">
               <CheckCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
               <div className="memo-body text-sm leading-relaxed wrap-anywhere">
-                Your transmission address has been logged with the Bureau.
-                One last step: open the confirmation email we just sent and
-                click the link inside. Dispatches begin once you do.
-                It comes from hello@<wbr />news.<wbr />appalachiancryptid.com. Check spam if you don&apos;t see it.
+                Your address is on the roster. New case files and Bureau dispatches
+                will arrive from hello@<wbr />news.<wbr />appalachiancryptid.com.
               </div>
             </div>
 

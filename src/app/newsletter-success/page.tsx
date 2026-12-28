@@ -4,7 +4,7 @@ import { Footer } from "@/components/Footer";
 import { CheckCircle } from "lucide-react";
 
 export const metadata = {
-  title: "Check Your Inbox | Appalachian Cryptid Division",
+  title: "Welcome to the Bureau",
   robots: { index: false },
 };
 
@@ -21,13 +21,11 @@ export default function NewsletterSuccess() {
             Roster Addition Received
           </div>
           <h1 className="text-title font-bold text-foreground font-display mb-4">
-            Check Your Inbox
+            Welcome to the Bureau
           </h1>
           <p className="text-muted-foreground mb-8">
-            Your transmission address has been logged with the Bureau.
-            One last step: open the confirmation email we just sent and
-            click the link inside. Dispatches begin once you do.
-            It comes from hello@<wbr />news.<wbr />appalachiancryptid.com. Check spam if you don&apos;t see it.
+            Your address is on the roster. New case files and Bureau dispatches
+            will arrive from hello@<wbr />news.<wbr />appalachiancryptid.com.
           </p>
           <Link href="/">
             <Button
