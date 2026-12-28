@@ -63,7 +63,10 @@ overrides:
   # in 7.1.6, never backported to 6.x. Arrives via @tailwindcss/typography@0.5.20, which pins
   # exactly 6.0.10 (latest typography still does). 7.0.0's only break is "insertions during
   # iteration are safe"; verified by diffing the full production CSS before/after: identical.
-  "postcss-selector-parser@<7.1.6": ">=7.1.6 <8.0.0"
+  # GHSA-67xj-gfww-g738 extends the vulnerable 7.x range through 7.1.7.
+  "postcss-selector-parser@<7.1.8": ">=7.1.8 <8.0.0"
+  # semver GHSA-rfgr-cjwv-66j6 — patched within the 6.x line.
+  "semver@>=6.0.0 <6.3.2": ">=6.3.2 <7.0.0"
   # zod GHSA-mrhx-c7xc-m3w5 — memory exhaustion validating oversized constrained collections.
   # Dev-only (eslint-config-next -> eslint-plugin-react-hooks -> zod@4.3.6); patch-level within 4.x.
   "zod@>=4.0.0 <4.6.6": ">=4.6.6 <5.0.0"
