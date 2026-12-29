@@ -31,6 +31,7 @@ const detailFields = `
   location,
   coordinates,
   region,
+  states,
   dangerLevel,
   firstDocumented,
   description,
@@ -117,14 +118,33 @@ export const mapCryptidsQuery = `*[_type == "cryptid" && defined(coordinates)] {
   gridImage
 }`;
 
-export const relatedCryptidsQuery = `*[_type == "cryptid" && slug.current != $slug && (region == $region || dangerLevel == $dangerLevel)][0...3] {
+// Related case files, ranked so neighbors come first: a shared state counts
+// most, then the same Bureau classification, then each shared tag, then the
+// same region. "across-appalachia" is not a state, so it earns nothing.
+// Ties fall back to name order so the strip stays the same between builds.
+// $tags must be lowercased by the caller; tags in Sanity are mixed case.
+export const relatedCryptidsQuery = `*[_type == "cryptid" && slug.current != $slug && defined(gridImage)] {
   _id,
   name,
   slug,
   location,
   dangerLevel,
   description,
-  gridImage
+  gridImage,
+  "rank": count(states[@ in $states && @ != "across-appalachia"]) * 3
+    + select(classification == $classification => 2, 0)
+    + count(tags[lower(@) in $tags])
+    + select(region == $region => 1, 0)
+} | order(rank desc, name asc)[0...4]`;
+
+// Anomaly files from the same states as a cryptid, for the cross-link row
+// on cryptid pages. Empty for files filed only as "across-appalachia".
+export const anomaliesInStatesQuery = `*[_type == "anomaly" && region in $states] | order(name asc)[0...3] {
+  _id,
+  name,
+  slug,
+  location,
+  anomalyType
 }`;
 
 // Get all cryptid slugs (for generateStaticParams)
@@ -259,6 +279,16 @@ export const relatedAnomaliesQuery = `*[_type == "anomaly" && slug.current != $s
   status,
   description,
   gridImage
+}`;
+
+// Cryptid case files tied to an anomaly's state, for the cross-link group
+// on anomaly pages.
+export const cryptidsInStateQuery = `*[_type == "cryptid" && $region in states] | order(name asc)[0...4] {
+  _id,
+  name,
+  slug,
+  location,
+  classification
 }`;
 
 // Get all anomaly slugs (for generateStaticParams)

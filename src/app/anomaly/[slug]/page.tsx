@@ -40,6 +40,7 @@ import {
   fetchAnomalyBySlug,
   fetchAnomalySlugs,
   fetchRelatedAnomalies,
+  fetchCryptidsInState,
   fetchBulletinsReferencing,
   fetchEventsReferencing,
   fetchStandingFilesForCase,
@@ -60,7 +61,7 @@ import {
 import { stateName } from "@/lib/states";
 import { BULLETIN_CATEGORIES } from "@/lib/bulletins";
 import { formatLedgerDate } from "@/lib/utils";
-import type { AnomalyType, SanityAnomalyListItem, SanityBulletinListItem } from "@/types/sanity";
+import type { AnomalyType, SanityAnomalyListItem, SanityBulletinListItem, SanityCryptidListItem } from "@/types/sanity";
 
 // Icon mapping for anomaly types
 const typeIcons: Record<AnomalyType, typeof Zap> = {
@@ -157,12 +158,13 @@ export default async function AnomalyDetailPage({
     notFound();
   }
 
-  const [relatedAnomalies, referencingBulletins, celebrations, standingFiles] = await Promise.all([
+  const [relatedAnomalies, stateCryptids, referencingBulletins, celebrations, standingFiles] = await Promise.all([
     fetchRelatedAnomalies(
       anomaly.slug?.current,
       anomaly.anomalyType,
       anomaly.region
     ),
+    fetchCryptidsInState(anomaly.region),
     fetchBulletinsReferencing(anomaly._id),
     fetchEventsReferencing(anomaly._id),
     fetchStandingFilesForCase(anomaly._id),
@@ -596,8 +598,13 @@ export default async function AnomalyDetailPage({
         )}
 
         {/* ── More from the desk: related files + the bulletins citing this one ── */}
-        {(relatedAnomalies.length > 0 || referencingBulletins.length > 0) && (
-          <MoreFromTheDesk related={relatedAnomalies} bulletins={referencingBulletins} />
+        {(relatedAnomalies.length > 0 || stateCryptids.length > 0 || referencingBulletins.length > 0) && (
+          <MoreFromTheDesk
+            related={relatedAnomalies}
+            cryptids={stateCryptids}
+            stateLabel={anomaly.region ? stateName(anomaly.region) : undefined}
+            bulletins={referencingBulletins}
+          />
         )}
 
         <div className="max-w-6xl mx-auto px-6 lg:px-8 pt-8 pb-8">
@@ -794,9 +801,13 @@ function DeskGroupLabel({ children }: { children: React.ReactNode }) {
 
 function MoreFromTheDesk({
   related,
+  cryptids,
+  stateLabel,
   bulletins,
 }: {
   related: SanityAnomalyListItem[];
+  cryptids: SanityCryptidListItem[];
+  stateLabel?: string;
   bulletins: SanityBulletinListItem[];
 }) {
   return (
@@ -844,8 +855,38 @@ function MoreFromTheDesk({
           </div>
         )}
 
-        {bulletins.length > 0 && (
+        {cryptids.length > 0 && (
           <div className={related.length > 0 ? "mt-10" : undefined}>
+            <DeskGroupLabel>
+              {stateLabel ? `Cryptid files from ${stateLabel}` : "Cryptid files nearby"}
+            </DeskGroupLabel>
+            <ul role="list">
+              {cryptids.map((c) => (
+                <li key={c._id} className="border-t border-bureau-manila-light/15">
+                  {/* Same case number the cryptid page prints, e.g. MOT-007 */}
+                  <Link href={`/cryptid/${c.slug.current}`} className={DESK_ROW}>
+                    <DeskNumber
+                      prefix={c.slug.current.toUpperCase().slice(0, 3)}
+                      number={c.slug.current.length.toString().padStart(3, "0")}
+                    />
+                    <span className="font-display font-bold text-xl leading-tight text-bureau-paper transition-colors group-hover:text-bureau-rust">
+                      {c.name}
+                    </span>
+                    <span className="col-start-2 font-typewriter text-xs tracking-type uppercase text-bureau-rust-ink md:col-start-auto">
+                      {c.classification ?? "Case file"}
+                    </span>
+                    <span className="col-start-2 font-typewriter text-xs tracking-type text-bureau-manila-light/85 md:col-start-auto">
+                      {c.location}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {bulletins.length > 0 && (
+          <div className={related.length > 0 || cryptids.length > 0 ? "mt-10" : undefined}>
             <DeskGroupLabel>In the bulletins</DeskGroupLabel>
             <ul role="list">
               {bulletins.map((b) => {

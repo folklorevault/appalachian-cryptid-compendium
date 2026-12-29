@@ -11,6 +11,7 @@ import {
   cryptidSlugsWithDatesQuery,
   mapCryptidsQuery,
   relatedCryptidsQuery,
+  anomaliesInStatesQuery,
   anomaliesListQuery,
   filteredAnomaliesQuery,
   anomalyBySlugQuery,
@@ -18,6 +19,7 @@ import {
   anomalySlugsWithDatesQuery,
   mapAnomaliesQuery,
   relatedAnomaliesQuery,
+  cryptidsInStateQuery,
   bulletinsListQuery,
   bulletinBySlugQuery,
   bulletinsReferencingQuery,
@@ -236,26 +238,55 @@ export async function fetchMapCryptids(): Promise<SanityCryptidMapItem[]> {
     });
 }
 
-export async function fetchRelatedCryptids(
-  slug: string,
-  region: string,
-  dangerLevel: string
-): Promise<SanityCryptidListItem[]> {
+export async function fetchRelatedCryptids(cryptid: {
+  slug: string;
+  region: string;
+  states?: string[];
+  classification?: string;
+  tags?: string[];
+}): Promise<SanityCryptidListItem[]> {
+  const params = {
+    slug: cryptid.slug,
+    region: cryptid.region,
+    states: cryptid.states ?? [],
+    classification: cryptid.classification ?? "",
+    tags: (cryptid.tags ?? []).map((t) => t.toLowerCase()),
+  };
   const result = await sanityFetch<SanityCryptidListItem[]>(
     relatedCryptidsQuery,
-    { slug, region, dangerLevel },
+    params,
     ["cryptids"]
   );
   if (result) return result;
 
+  // Static fallback: same classification first, then same region.
   return staticCryptids
-    .filter(
-      (c) =>
-        c.id !== slug &&
-        (c.region === region || c.dangerLevel === dangerLevel)
-    )
-    .slice(0, 3)
-    .map(convertStaticToSanityFormat);
+    .filter((c) => c.id !== cryptid.slug)
+    .map((c) => ({
+      c,
+      rank:
+        (c.classification === cryptid.classification ? 2 : 0) +
+        (c.region === cryptid.region ? 1 : 0),
+    }))
+    .filter(({ rank }) => rank > 0)
+    .sort((a, b) => b.rank - a.rank || a.c.name.localeCompare(b.c.name))
+    .slice(0, 4)
+    .map(({ c }) => convertStaticToSanityFormat(c));
+}
+
+/** Anomaly files filed in any of a cryptid's states (cross-link row). */
+export async function fetchAnomaliesInStates(
+  states: string[] | undefined
+): Promise<SanityAnomalyListItem[]> {
+  const codes = (states ?? []).filter((s) => s !== "across-appalachia");
+  if (codes.length === 0) return [];
+  return (
+    (await sanityFetch<SanityAnomalyListItem[]>(
+      anomaliesInStatesQuery,
+      { states: codes },
+      ["anomalies"]
+    )) ?? []
+  );
 }
 
 export type SlugWithDate = { slug: string; _updatedAt: string };
@@ -325,6 +356,20 @@ export async function fetchRelatedAnomalies(
       anomalyType,
       region,
     }, ["anomalies"])) ?? []
+  );
+}
+
+/** Cryptid case files tied to an anomaly's state (cross-link group). */
+export async function fetchCryptidsInState(
+  region: string | undefined
+): Promise<SanityCryptidListItem[]> {
+  if (!region) return [];
+  return (
+    (await sanityFetch<SanityCryptidListItem[]>(
+      cryptidsInStateQuery,
+      { region },
+      ["cryptids"]
+    )) ?? []
   );
 }
 

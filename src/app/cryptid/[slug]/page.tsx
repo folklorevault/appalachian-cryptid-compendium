@@ -46,6 +46,7 @@ import {
   fetchCryptidBySlug,
   fetchCryptidSlugs,
   fetchRelatedCryptids,
+  fetchAnomaliesInStates,
   fetchBulletinsReferencing,
   fetchEventsReferencing,
   fetchStandingFilesForCase,
@@ -135,12 +136,15 @@ export default async function CryptidDetailPage({
     notFound();
   }
 
-  const [relatedCryptids, referencingBulletins, celebrations, standingFiles] = await Promise.all([
-    fetchRelatedCryptids(
-      cryptid.slug?.current,
-      cryptid.region,
-      cryptid.dangerLevel
-    ),
+  const [relatedCryptids, nearbyAnomalies, referencingBulletins, celebrations, standingFiles] = await Promise.all([
+    fetchRelatedCryptids({
+      slug: cryptid.slug?.current,
+      region: cryptid.region,
+      states: cryptid.states,
+      classification: cryptid.classification,
+      tags: cryptid.tags,
+    }),
+    fetchAnomaliesInStates(cryptid.states),
     fetchBulletinsReferencing(cryptid._id),
     fetchEventsReferencing(cryptid._id),
     fetchStandingFilesForCase(cryptid._id),
@@ -524,7 +528,7 @@ export default async function CryptidDetailPage({
               <h2 className="text-xl font-bold text-foreground font-display mb-6">
                 Related Case Files
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {relatedCryptids
                   .filter((related) => related.gridImage)
                   .map((related) => {
@@ -562,6 +566,32 @@ export default async function CryptidDetailPage({
                     );
                   })}
               </div>
+            </div>
+          )}
+
+          {/* Cross-link to the Anomalies Desk: files from the same states */}
+          {nearbyAnomalies.length > 0 && (
+            <div className="mb-8 border-t border-border pt-8">
+              <h2 className="text-xl font-bold text-foreground font-display mb-4">
+                Nearby on the Anomalies Desk
+              </h2>
+              <ul role="list" className="divide-y divide-border border-y border-border">
+                {nearbyAnomalies.map((a) => (
+                  <li key={a._id}>
+                    <Link
+                      href={`/anomaly/${a.slug.current}`}
+                      className="group flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3"
+                    >
+                      <span className="font-bold text-foreground group-hover:text-primary transition-colors">
+                        {a.name}
+                      </span>
+                      <span className="font-typewriter text-xs tracking-type uppercase text-muted-foreground">
+                        {a.anomalyType.replace("/", " / ")}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
 
