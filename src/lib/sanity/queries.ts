@@ -128,6 +128,7 @@ export const relatedCryptidsQuery = `*[_type == "cryptid" && slug.current != $sl
   name,
   slug,
   location,
+  states,
   dangerLevel,
   description,
   gridImage,
@@ -144,6 +145,7 @@ export const anomaliesInStatesQuery = `*[_type == "anomaly" && region in $states
   name,
   slug,
   location,
+  region,
   anomalyType
 }`;
 

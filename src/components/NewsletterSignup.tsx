@@ -7,7 +7,7 @@ import { Send, CheckCircle } from "lucide-react";
 type SignupState = "idle" | "submitting" | "success" | "error";
 
 interface NewsletterSignupProps {
-  variant?: "full" | "compact";
+  variant?: "full" | "compact" | "inline";
   initialEmail?: string;
 }
 
@@ -137,6 +137,67 @@ const CompactSignup = ({ initialEmail }: { initialEmail?: string }) => {
         </button>
       </form>
     </div>
+  );
+};
+
+// ─── INLINE VARIANT ────────────────────────────────────────
+// Label, field and button straight on the page - no paper card
+
+const InlineSignup = ({ initialEmail }: { initialEmail?: string }) => {
+  const { email, setEmail, state, setState, errorMsg, website, setWebsite, handleSubmit } = useNewsletterForm(initialEmail);
+
+  if (state === "success") {
+    return (
+      <p role="status" aria-live="polite" className="flex items-center gap-3 text-sm text-foreground">
+        <CheckCircle className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
+        Welcome to the Bureau. We’ll send new case files to your inbox.
+      </p>
+    );
+  }
+
+  const hasError = state === "error" && Boolean(errorMsg);
+
+  return (
+    <form action="/api/newsletter" method="POST" onSubmit={handleSubmit} className="w-full">
+      {/* Honeypot — visually hidden, traps bots */}
+      <div aria-hidden="true" style={{ position: "absolute", left: "-9999px" }} tabIndex={-1}>
+        <label htmlFor="website-inline">Website</label>
+        <input id="website-inline" type="text" name="website" autoComplete="off" tabIndex={-1} value={website} onChange={(e) => setWebsite(e.target.value)} />
+      </div>
+      <label htmlFor="newsletter-email-inline" className="mb-2 block text-sm text-foreground">
+        Get notified when new cryptids are added to the guide
+      </label>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <input
+          id="newsletter-email-inline"
+          name="email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            if (state === "error") setState("idle");
+          }}
+          placeholder="your email address"
+          aria-invalid={hasError || undefined}
+          aria-describedby={hasError ? "newsletter-inline-error" : undefined}
+          className="h-11 min-w-0 flex-1 rounded-sm border border-muted-foreground bg-card px-3 font-typewriter text-base sm:text-sm text-foreground placeholder:text-muted-foreground max-sm:flex-none"
+          disabled={state === "submitting"}
+        />
+        <button
+          type="submit"
+          disabled={state === "submitting"}
+          className="inline-flex min-h-11 shrink-0 items-center justify-center self-start rounded-sm border-2 border-primary px-5 font-display font-bold text-sm uppercase tracking-type text-primary hover:bg-primary/10 active:bg-primary/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {state === "submitting" ? "Processing..." : "Register"}
+        </button>
+      </div>
+      {hasError && (
+        <p id="newsletter-inline-error" role="alert" className="mt-2 text-sm text-destructive">
+          {errorMsg}
+        </p>
+      )}
+    </form>
   );
 };
 
@@ -346,5 +407,6 @@ const FullSignup = () => {
 
 export const NewsletterSignup = ({ variant = "full", initialEmail }: NewsletterSignupProps) => {
   if (variant === "compact") return <CompactSignup initialEmail={initialEmail} />;
+  if (variant === "inline") return <InlineSignup initialEmail={initialEmail} />;
   return <FullSignup />;
 };

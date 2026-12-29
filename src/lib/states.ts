@@ -26,6 +26,20 @@ export const STATE_NAMES: Record<string, string> = {
 
 export const stateName = (code: string) => STATE_NAMES[code] ?? code;
 
+/**
+ * The first place named in a case file's location, for tight rows:
+ * "Lake Norman (Catawba River impoundment), North Carolina" -> "Lake Norman".
+ * Lists of counties have no single place to pull out, so they use the state.
+ */
+export function shortPlace(location: string, states?: string[]) {
+  const state = states?.find((code) => code !== ACROSS_APPALACHIA);
+  if (state && /\bcounties\b/i.test(location)) return stateName(state);
+  const parts = location.split(/\s*[,(;/]\s*|\s+[-–—]\s+/).filter(Boolean);
+  // A street means little without its town: "Riverside Drive, Grafton" -> "Grafton".
+  const place = /\b(drive|street|road)$/i.test(parts[0] ?? "") ? parts[1] : parts[0];
+  return place ?? location;
+}
+
 export interface StateChip {
   value: string;
   label: string;
