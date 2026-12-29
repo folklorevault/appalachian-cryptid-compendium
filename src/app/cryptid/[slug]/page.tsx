@@ -3,9 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { truncateMeta, toParagraphs } from "@/lib/utils";
-import { Card, CardContent } from "@/components/ui/card";
 import { Stamp } from "@/components/Stamp";
 import { BureauMemo } from "@/components/BureauMemo";
+import { AlsoOnFile } from "@/components/AlsoOnFile";
 import { ShareButtons } from "@/components/ShareButtons";
 import { CaseSources } from "@/components/CaseSources";
 import { BackToTop } from "@/components/BackToTop";
@@ -516,84 +516,12 @@ export default async function CryptidDetailPage({
             </div>
           </div>
 
-          {/* Inline conversion: file a sighting for THIS cryptid */}
-          <ReportSightingCTA
-            cryptidName={cryptid.name}
-            cryptidSlug={cryptid.slug?.current}
+          {/* Neighboring cryptids, with same-state anomalies on the ink plate */}
+          <AlsoOnFile
+            states={cryptid.states}
+            cryptids={relatedCryptids}
+            anomalies={nearbyAnomalies}
           />
-
-          {/* Related Cryptids */}
-          {relatedCryptids.filter((r) => r.gridImage).length > 0 && (
-            <div className="mb-8 border-t border-border pt-8">
-              <h2 className="text-xl font-bold text-foreground font-display mb-6">
-                Related Case Files
-              </h2>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {relatedCryptids
-                  .filter((related) => related.gridImage)
-                  .map((related) => {
-                    const relatedImageUrl = urlFor(related.gridImage!)
-                      .width(400)
-                      .height(400)
-                      .auto("format")
-                      .url();
-                    return (
-                      <Link
-                        key={related._id}
-                        href={`/cryptid/${related.slug?.current}`}
-                        className="group"
-                      >
-                        <Card className="border-2 border-border hover:border-bureau-border hover:-translate-y-[3px] hover:shadow-[0_6px_20px_rgba(42,42,42,0.12)] transition-all duration-200 ease-out overflow-hidden">
-                          <div className="relative aspect-square overflow-hidden">
-                            <Image
-                              src={relatedImageUrl}
-                              alt={related.name}
-                              fill
-                              sizes="(max-width: 640px) 50vw, 200px"
-                              className="object-cover object-top transition-transform group-hover:scale-105 sepia-light"
-                            />
-                          </div>
-                          <CardContent className="p-4">
-                            <h3 className="font-bold text-foreground group-hover:text-primary transition-colors">
-                              {related.name}
-                            </h3>
-                            <p className="text-sm text-muted-foreground">
-                              {related.location}
-                            </p>
-                          </CardContent>
-                        </Card>
-                      </Link>
-                    );
-                  })}
-              </div>
-            </div>
-          )}
-
-          {/* Cross-link to the Anomalies Desk: files from the same states */}
-          {nearbyAnomalies.length > 0 && (
-            <div className="mb-8 border-t border-border pt-8">
-              <h2 className="text-xl font-bold text-foreground font-display mb-4">
-                Nearby on the Anomalies Desk
-              </h2>
-              <ul role="list" className="divide-y divide-border border-y border-border">
-                {nearbyAnomalies.map((a) => (
-                  <li key={a._id}>
-                    <Link
-                      href={`/anomaly/${a.slug.current}`}
-                      className="group flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3"
-                    >
-                      <span className="font-bold text-foreground group-hover:text-primary transition-colors">
-                        {a.name}
-                      </span>
-                      <span className="font-typewriter text-xs tracking-type uppercase text-muted-foreground">
-                        {a.anomalyType.replace("/", " / ")}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
 
           {/* Sibling files from its lowest-numbered standing file */}
           <AlsoInStandingFile files={standingFiles} />
@@ -602,23 +530,32 @@ export default async function CryptidDetailPage({
           <BulletinRefList
             heading="Referenced in Bureau Bulletins"
             bulletins={referencingBulletins}
+            divider={false}
+            wide
           />
 
           {/* Source Documents — quiet citations list */}
           <CaseSources sources={cryptid.sources} />
 
-          {/* Share */}
-          <div className="mb-8 border-t border-border pt-6">
-            <DeferredMount minHeight={56}>
-              <ShareButtons title={cryptid.name} />
-            </DeferredMount>
-          </div>
-
-          {/* Newsletter Signup - compact strip */}
-          <div className="mb-8 border-t border-border pt-8">
-            <DeferredMount minHeight={140}>
-              <NewsletterSignup variant="compact" />
-            </DeferredMount>
+          {/* Closing row: report a sighting, sign up, share */}
+          <div className="mt-14 mb-10 space-y-12 border-t border-border pt-10">
+            <ReportSightingCTA
+              cryptidName={cryptid.name}
+              cryptidSlug={cryptid.slug?.current}
+              variant="plain"
+            />
+            <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-10">
+              <div className="w-full max-w-xl">
+                <DeferredMount minHeight={72} mobileMinHeight={128}>
+                  <NewsletterSignup variant="inline" />
+                </DeferredMount>
+              </div>
+              <div className="shrink-0">
+                <DeferredMount minHeight={44}>
+                  <ShareButtons title={cryptid.name} />
+                </DeferredMount>
+              </div>
+            </div>
           </div>
         </div>
       </main>

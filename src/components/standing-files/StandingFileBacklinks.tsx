@@ -44,7 +44,7 @@ export function AlsoInStandingFile({ files }: { files: StandingFileBacklink[] })
   const topic = topicOf(file);
 
   return (
-    <section aria-labelledby="also-in-standing-file" className="mb-8 border-t border-border pt-8">
+    <section aria-labelledby="also-in-standing-file" className="mb-8 pt-8">
       <div className="flex flex-wrap items-baseline justify-between gap-3 mb-5">
         <div>
           <p className="font-typewriter text-xs tracking-eyebrow uppercase text-muted-foreground mb-1">

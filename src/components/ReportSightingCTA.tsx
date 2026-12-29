@@ -6,12 +6,39 @@ interface ReportSightingCTAProps {
   /** Omit for the general (homepage) version of the CTA. */
   cryptidName?: string;
   cryptidSlug?: string;
+  /** "plain" is a flat row without the paper form, for the foot of a case file. */
+  variant?: "form" | "plain";
 }
 
-export const ReportSightingCTA = ({ cryptidName, cryptidSlug }: ReportSightingCTAProps) => {
+export const ReportSightingCTA = ({ cryptidName, cryptidSlug, variant = "form" }: ReportSightingCTAProps) => {
   const reportHref = cryptidName && cryptidSlug
     ? `/report?cryptid=${encodeURIComponent(cryptidName)}`
     : "/report";
+  const heading = cryptidName ? `Have you seen the ${cryptidName}?` : "Seen something you can’t explain?";
+
+  if (variant === "plain") {
+    return (
+      <aside
+        aria-labelledby="report-cta-heading"
+        className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-10"
+      >
+        <div className="min-w-0">
+          <h2 id="report-cta-heading" className="font-display font-bold text-xl leading-tight text-foreground">
+            {heading}
+          </h2>
+          <p className="mt-1.5 text-base leading-relaxed text-muted-foreground">
+            Anonymous reports welcome. Only what you saw is required.
+          </p>
+        </div>
+        <Link
+          href={reportHref}
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-sm border-2 border-primary px-5 font-display font-bold text-sm uppercase tracking-type text-primary no-underline hover:bg-primary/10 active:bg-primary/20 transition-colors"
+        >
+          File report <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
+      </aside>
+    );
+  }
 
   return (
     <aside aria-labelledby="report-cta-heading" className="my-10">
@@ -35,7 +62,7 @@ export const ReportSightingCTA = ({ cryptidName, cryptidSlug }: ReportSightingCT
                 Witness Report Requested
               </div>
               <h2 id="report-cta-heading" className="text-lg sm:text-xl font-bold text-foreground font-display leading-tight">
-                {cryptidName ? `Have you seen the ${cryptidName}?` : "Seen something you can’t explain?"}
+                {heading}
               </h2>
               <p className="text-sm text-muted-foreground mt-1.5 font-typewriter">
                 File a sighting with the Bureau. Anonymous reports welcome — only what you saw is required; name and email are optional.

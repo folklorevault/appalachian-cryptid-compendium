@@ -28,18 +28,24 @@ function CategoryTag({ category }: { category: BulletinCategory }) {
 export function BulletinRefList({
   heading,
   bulletins,
+  divider = true,
+  wide = false,
 }: {
   heading: string;
   bulletins: SanityBulletinListItem[];
+  /** Rule above the heading. Off where the page spaces its sections instead. */
+  divider?: boolean;
+  /** Run the rows the full width of the page instead of a reading column. */
+  wide?: boolean;
 }) {
   if (!bulletins || bulletins.length === 0) return null;
 
   return (
-    <div className="mb-8 border-t border-border pt-8">
+    <div className={`mb-8 pt-8 ${divider ? "border-t border-border" : ""}`}>
       <h2 className="text-xl font-bold text-foreground font-display mb-4">
         {heading}
       </h2>
-      <ul className="max-w-2xl divide-y divide-dotted divide-foreground/30 border-t border-dotted border-foreground/30">
+      <ul className={`divide-y divide-dotted divide-foreground/30 border-t border-dotted border-foreground/30 ${wide ? "" : "max-w-2xl"}`}>
         {bulletins.map((bulletin) => (
           <li key={bulletin._id}>
             <Link
@@ -64,7 +70,7 @@ export function BulletinRefList({
               </h3>
 
               {bulletin.summary && (
-                <p className="font-sans text-sm text-muted-foreground leading-relaxed mt-0.5 line-clamp-2">
+                <p className="font-sans text-sm text-muted-foreground leading-relaxed mt-0.5 line-clamp-2 text-pretty">
                   {bulletin.summary}
                 </p>
               )}

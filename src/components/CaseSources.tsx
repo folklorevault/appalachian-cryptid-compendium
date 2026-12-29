@@ -29,12 +29,12 @@ export function CaseSources({ sources }: { sources?: SanitySource[] }) {
           aria-hidden="true"
         />
       </h2>
-      <ol className="max-w-2xl space-y-2.5">
+      <ol className="max-w-2xl lg:max-w-none lg:columns-2 lg:gap-x-12">
         {entries.map((source, i) => {
           const href = safeSourceUrl(source.url);
           const meta = [source.author, source.date].filter(Boolean).join(", ");
           return (
-            <li key={source._key ?? i} className="flex gap-3 text-sm leading-relaxed">
+            <li key={source._key ?? i} className="mb-2.5 flex break-inside-avoid gap-3 text-sm leading-relaxed">
               <span
                 className="shrink-0 w-6 font-typewriter text-caption tracking-type text-muted-foreground pt-0.5"
                 aria-hidden="true"
