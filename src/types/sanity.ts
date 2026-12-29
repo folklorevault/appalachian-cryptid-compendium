@@ -78,6 +78,8 @@ export interface SanityCryptid {
   location: string
   coordinates?: SanityGeopoint
   region: 'Appalachia' | 'Southeast' | 'Southern'
+  /** State codes / "across-appalachia" — see src/lib/states.ts */
+  states?: string[]
   dangerLevel: 'Low' | 'Medium' | 'High'
   firstDocumented?: string
   description?: string
