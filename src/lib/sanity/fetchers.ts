@@ -20,6 +20,7 @@ import {
   mapAnomaliesQuery,
   relatedAnomaliesQuery,
   cryptidsInStateQuery,
+  stateRosterQuery,
   bulletinsListQuery,
   bulletinBySlugQuery,
   bulletinsReferencingQuery,
@@ -51,6 +52,7 @@ import type {
   SanityAnomaly,
   SanityAnomalyListItem,
   SanityAnomalyMapItem,
+  StateRoster,
   SanityBulletinListItem,
   SanityBulletin,
   SanityLinkInBio,
@@ -371,6 +373,15 @@ export async function fetchCryptidsInState(
       ["cryptids"]
     )) ?? []
   );
+}
+
+/**
+ * Every published file in one state, for "State Files" bulletins. Tagged
+ * "cryptids" and "anomalies" so publishing a case file updates the roster.
+ * Null when Sanity is unavailable, so the page never shows a wrong count.
+ */
+export async function fetchStateRoster(state: string): Promise<StateRoster | null> {
+  return sanityFetch<StateRoster>(stateRosterQuery, { state }, ["cryptids", "anomalies"]);
 }
 
 export async function fetchAnomalySlugsWithDates(): Promise<SlugWithDate[]> {

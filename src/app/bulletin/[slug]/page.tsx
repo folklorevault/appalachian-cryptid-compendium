@@ -13,6 +13,7 @@ import {
 import { BackToTop } from "@/components/BackToTop";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { BulletinRefList } from "@/components/BulletinRefList";
+import { StateRosterList, rosterCount } from "@/components/StateRosterList";
 import { BulletinBody } from "@/components/BulletinBody";
 import { SpecimenReport } from "@/components/SpecimenReport";
 import { Footer } from "@/components/Footer";
@@ -25,13 +26,15 @@ import {
   fetchBulletinBySlug,
   fetchBulletinSlugs,
   fetchBulletins,
+  fetchStateRoster,
 } from "@/lib/sanity/fetchers";
-import { bulletinCategory, pickRelatedBulletins } from "@/lib/bulletins";
+import { bulletinCategory, pickRelatedBulletins, stateFileCode } from "@/lib/bulletins";
 import { formatLongDate, truncateMeta } from "@/lib/utils";
 import type {
   BulletinCategory,
   SanityBulletin,
   SanityBulletinListItem,
+  StateRoster,
 } from "@/types/sanity";
 import { SHARE_IMAGE } from "@/lib/share-image";
 
@@ -100,6 +103,11 @@ export default async function BulletinDetailPage({
 
   const allBulletins = await fetchBulletins();
   const relatedBulletins = pickRelatedBulletins(allBulletins, bulletin);
+
+  // State Files list everything filed in their state, straight from the case
+  // files' own state tags, so the count never depends on editing the bulletin.
+  const stateCode = stateFileCode(slug);
+  const roster = stateCode ? await fetchStateRoster(stateCode) : null;
 
   return (
     <div className="min-h-screen bg-background paper-texture">
@@ -181,6 +189,15 @@ export default async function BulletinDetailPage({
                   {bulletin.summary}
                 </p>
               )}
+
+              {roster && (
+                <a
+                  href="#files-on-record"
+                  className="mt-3 inline-block font-typewriter text-xs tracking-type text-primary underline decoration-dotted underline-offset-4 hover:decoration-solid"
+                >
+                  {rosterCount(roster)} on record
+                </a>
+              )}
             </div>
 
             {/* Divider */}
@@ -200,7 +217,13 @@ export default async function BulletinDetailPage({
                 </p>
               )}
 
-              <RelatedFiles bulletin={bulletin} relatedBulletins={relatedBulletins} />
+              {roster && stateCode && <StateRosterList state={stateCode} roster={roster} />}
+
+              <RelatedFiles
+                bulletin={bulletin}
+                relatedBulletins={relatedBulletins}
+                roster={roster}
+              />
             </article>
           </>
         )}
@@ -216,20 +239,29 @@ export default async function BulletinDetailPage({
 function RelatedFiles({
   bulletin,
   relatedBulletins,
+  roster,
 }: {
   bulletin: SanityBulletin;
   relatedBulletins: SanityBulletinListItem[];
+  /** On State Files, the roster above already lists these; show only the rest. */
+  roster?: StateRoster | null;
 }) {
+  const listed = new Set(
+    roster ? [...roster.cryptids, ...roster.anomalies].map((file) => file._id) : []
+  );
+  const relatedCryptids = bulletin.relatedCryptids?.filter((c) => !listed.has(c._id)) ?? [];
+  const relatedAnomalies = bulletin.relatedAnomalies?.filter((a) => !listed.has(a._id)) ?? [];
+
   return (
     <>
       {/* Related Case Files */}
-      {bulletin.relatedCryptids && bulletin.relatedCryptids.length > 0 && (
+      {relatedCryptids.length > 0 && (
         <div className="mt-10 pt-6 border-t border-border">
           <h2 className="text-lg font-bold text-foreground font-display mb-3">
-            Related Case Files
+            {roster ? "Cross-Referenced Case Files" : "Related Case Files"}
           </h2>
           <div className="flex flex-wrap gap-2">
-            {bulletin.relatedCryptids.map((cryptid) => (
+            {relatedCryptids.map((cryptid) => (
               <Link
                 key={cryptid._id}
                 href={`/cryptid/${cryptid.slug.current}`}
@@ -243,14 +275,13 @@ function RelatedFiles({
       )}
 
       {/* Related Anomalies */}
-      {bulletin.relatedAnomalies &&
-        bulletin.relatedAnomalies.length > 0 && (
+      {relatedAnomalies.length > 0 && (
           <div className="mt-6 pt-6 border-t border-border">
             <h2 className="text-lg font-bold text-foreground font-display mb-3">
               Related Anomalies
             </h2>
             <div className="flex flex-wrap gap-2">
-              {bulletin.relatedAnomalies.map((anomaly) => (
+              {relatedAnomalies.map((anomaly) => (
                 <Link
                   key={anomaly._id}
                   href={`/anomaly/${anomaly.slug.current}`}

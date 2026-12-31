@@ -1,3 +1,4 @@
+import { ACROSS_APPALACHIA, STATE_NAMES } from "@/lib/states";
 import type { BulletinCategory, SanityBulletinListItem } from "@/types/sanity";
 
 // Shared category metadata for bulletins. Single source of truth for the
@@ -46,6 +47,20 @@ export function bulletinCategory(category: string | null | undefined) {
 
 // The "State Files: <state>" bulletins share this slug prefix and form a series.
 const STATE_FILE_PREFIX = "state-files-";
+
+/**
+ * State code for a "State Files" bulletin, read from its slug
+ * ("state-files-west-virginia" gives "WV"). Null for every other bulletin.
+ */
+export function stateFileCode(slug: string): string | null {
+  if (!slug.startsWith(STATE_FILE_PREFIX)) return null;
+  const state = slug.slice(STATE_FILE_PREFIX.length);
+  const match = Object.entries(STATE_NAMES).find(
+    ([code, name]) =>
+      code !== ACROSS_APPALACHIA && name.toLowerCase().replace(/\s+/g, "-") === state
+  );
+  return match?.[0] ?? null;
+}
 
 /**
  * Pick related bulletins for a given bulletin, automatically.

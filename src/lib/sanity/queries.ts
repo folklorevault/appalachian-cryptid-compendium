@@ -293,6 +293,27 @@ export const cryptidsInStateQuery = `*[_type == "cryptid" && $region in states] 
   classification
 }`;
 
+// Everything filed under one state, for the roster on "State Files" bulletins.
+// Unlike the two cross-link queries above, this one has no limit: the roster
+// is the full count. Files tagged only "across-appalachia" belong to no state.
+export const stateRosterQuery = `{
+  "cryptids": *[_type == "cryptid" && $state in states] | order(name asc) {
+    _id,
+    name,
+    slug,
+    location,
+    states,
+    dangerLevel
+  },
+  "anomalies": *[_type == "anomaly" && region == $state] | order(name asc) {
+    _id,
+    name,
+    slug,
+    location,
+    anomalyType
+  }
+}`;
+
 // Get all anomaly slugs (for generateStaticParams)
 export const anomalySlugsQuery = `*[_type == "anomaly"].slug.current`;
 

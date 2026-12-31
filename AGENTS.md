@@ -94,6 +94,7 @@ This allows development without a configured Sanity project.
 - Sanity webhook calls `/api/revalidate` to invalidate specific tags on content changes
 - Tags: `"cryptids"`, `"cryptid-{slug}"`, `"anomalies"`, `"anomaly-{slug}"`, `"bulletins"`, `"bulletin-{slug}"`, `"events"`, `"event-{slug}"`, `"standingFiles"`, `"standingFile-{slug}"`
 - Standing files: a case file page finds the standing files that gather it with a reverse query (`fetchStandingFilesForCase`), so case files need no field of their own. Hub links name each file; files link back with the hub's `topicLabel`, never a creature name
+- State Files: bulletins with a `state-files-{state}` slug list every case file in that state (`fetchStateRoster`, tagged `"cryptids"` and `"anomalies"`), so the roster and its count follow the case files' own state tags. Don't type counts into those bulletins
 
 ### Frontend Patterns
 

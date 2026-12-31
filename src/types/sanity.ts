@@ -255,6 +255,18 @@ export interface SanitySpecimenRecord {
   status?: Array<{ _key: string; label: string; value: string; emphasis?: boolean }>
 }
 
+/** Every file in one state, for the roster on "State Files" bulletins. */
+export interface StateRoster {
+  cryptids: Pick<
+    SanityCryptidListItem,
+    '_id' | 'name' | 'slug' | 'location' | 'states' | 'dangerLevel'
+  >[]
+  anomalies: Pick<
+    SanityAnomalyListItem,
+    '_id' | 'name' | 'slug' | 'location' | 'anomalyType'
+  >[]
+}
+
 export interface SanityBulletin extends SanityBulletinListItem {
   _type: 'bulletin'
   metaTitle?: string
